@@ -105,6 +105,7 @@ const quoteAuthorWrap = document.getElementById('quoteAuthorWrap');
 const quoteAuthorName = document.getElementById('quoteAuthorName');
 const quoteAuthorRole = document.getElementById('quoteAuthorRole');
 
+// Clean Footer Elements
 const cardFooter = document.getElementById('cardFooter');
 const footerBrand = document.getElementById('footerBrand');
 const footerDate = document.getElementById('footerDate');
@@ -316,7 +317,7 @@ clearBrandPresetBtn.addEventListener('click', () => {
     state.logoAlign = 'justify-center';
     state.logoSize = DEFAULT_LOGO_SIZE;
     footerBrand.textContent = '© Protibedon Chitro';
-    footerCta.textContent = 'বিস্তারিত কমেন্টে';
+    // footerCta.textContent = 'বিস্তারিত কমেন্টে';
     applyLogoUI();
     updatePresetUI();
     scheduleAutoSave();
@@ -590,7 +591,7 @@ function setDualLabelPreset(leftText, rightText) {
 }
 
 // ----------------------------
-// Brand-Matched Standard Themes (5 Themes incl. Full-Bleed Photo)
+// Brand-Matched Standard Themes (Clean Footer Colors)
 // ----------------------------
 const THEMES = {
     classic: {
@@ -614,7 +615,7 @@ const THEMES = {
         logoBarBg: '#FFFFFF',
         logoBarBorder: '3px solid #F23838',
         headlineColor: '#FFFFFF',
-        footerBg: '#D92626',
+        footerBg: '#C81E1E',
         footerText: '#FFFFFF',
         accentBarBg: '#FACC15',
         badgeBg: '#FACC15',
@@ -645,7 +646,7 @@ const THEMES = {
         logoBarBorder: '3px solid #3E7300',
         headlineColor: '#F8FAFC',
         footerBg: '#091005',
-        footerText: '#E2E8F0',
+        footerText: '#F1F5F9',
         accentBarBg: '#F23838',
         badgeBg: '#F23838',
         badgeText: '#FFFFFF',
@@ -700,7 +701,7 @@ function applyTheme(themeKey) {
     logoPill.classList.toggle('border-b-2', isFullbleed);
     logoPill.classList.toggle('border-[#F23838]', isFullbleed);
 
-    // Card Body layout: bottom-aligned over photo in Full-Bleed, centered otherwise
+    // Card Body layout
     cardBody.classList.toggle('justify-end', isFullbleed);
     cardBody.classList.toggle('justify-center', !isFullbleed);
     cardBody.classList.toggle('pt-[84px]', isFullbleed);
@@ -725,6 +726,7 @@ function applyTheme(themeKey) {
     headline.style.textShadow = isFullbleed ? '0 2px 10px rgba(0, 0, 0, 0.82)' : 'none';
     headline.setAttribute('data-placeholder', t.placeholder);
 
+    // Clean Footer Colors
     cardFooter.style.backgroundColor = t.footerBg;
     cardFooter.style.color = t.footerText;
     footerAccentBar.style.backgroundColor = t.accentBarBg;
@@ -896,13 +898,11 @@ function updateOverlayVisibility() {
     const isFullbleed = state.theme === 'fullbleed';
     const isDual = state.photoMode === 'dual' && !isQuote;
 
-    // Category Badge placement per theme
     newsBadgeWrap.classList.toggle('hidden', !state.showBadge || isQuote || isFullbleed);
     quoteBadgeWrap.classList.toggle('hidden', !state.showBadge || !isQuote);
     quoteBadgeWrap.classList.toggle('flex', state.showBadge && isQuote);
     fullbleedCategoryBadge.classList.toggle('hidden', !state.showBadge || !isFullbleed);
 
-    // Photo credit smart positioning (zero overlap with logo, dual labels, or headline)
     photoCreditWrap.classList.toggle('hidden', !state.showCredit || isQuote);
     photoCreditWrap.classList.remove('bottom-2', 'left-2', 'top-2.5', 'right-2.5', 'top-[64px]');
     if (isFullbleed) {
@@ -913,17 +913,14 @@ function updateOverlayVisibility() {
         photoCreditWrap.classList.add('bottom-2', 'left-2');
     }
 
-    // Dual labels move below logo pill in Full-Bleed so bottom stays clear for headline
     dualLabelsWrap.classList.toggle('hidden', !(isDual && state.showDualLabels));
     dualLabelsWrap.classList.remove('bottom-2', 'top-[64px]');
     dualLabelsWrap.classList.add(isFullbleed ? 'top-[64px]' : 'bottom-2');
 
-    // VS badge shifts slightly higher in Full-Bleed to sit cleanly above headline
     vsBadgeWrap.classList.toggle('hidden', !(isDual && state.showVsBadge));
     vsBadgeWrap.classList.remove('top-1/2', 'top-[40%]');
     vsBadgeWrap.classList.add(isFullbleed ? 'top-[40%]' : 'top-1/2');
 
-    // Drag hint position
     dragHint.classList.remove('top-2', 'right-2', 'top-[64px]', 'left-2.5');
     if (isFullbleed) {
         dragHint.classList.add('top-[64px]', 'left-2.5');
@@ -1336,7 +1333,6 @@ function renderImageCanvas() {
         }
     }
 
-    // Optional extra dark gradient vignette
     if (state.showShade) {
         const grad = ctx.createLinearGradient(0, ch * 0.4, 0, ch);
         grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
@@ -1827,7 +1823,7 @@ function toBengaliNumber(num) {
 
 const bengaliMonths = [
     'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
-    'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+    'জুলাই', 'অগাস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
 ];
 
 function updateFooterDate() {
