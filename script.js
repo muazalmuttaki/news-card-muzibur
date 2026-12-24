@@ -2,8 +2,8 @@
 // Storage Keys & Constants
 // ----------------------------
 const STORAGE_KEYS = {
-    AUTOSAVE: 'protibedon_news_autosave_v4',
-    BRAND_PRESET: 'protibedon_brand_preset_v4'
+    AUTOSAVE: 'protibedon_news_autosave_v5',
+    BRAND_PRESET: 'protibedon_brand_preset_v5'
 };
 const DEFAULT_LOGO_SRC = 'assets/logo.png';
 const DEFAULT_LOGO_SIZE = 145;
@@ -27,6 +27,7 @@ const card = document.getElementById('card');
 const cardBody = document.getElementById('cardBody');
 const logoContainer = document.getElementById('logoContainer');
 const logoPill = document.getElementById('logoPill');
+const headerDateSlot = document.getElementById('headerDateSlot');
 const watermark = document.getElementById('watermark');
 const imgInput = document.getElementById('imgInput');
 const imageFrame = document.getElementById('imageFrame');
@@ -42,6 +43,11 @@ const resetImageTransformBtn = document.getElementById('resetImageTransformBtn')
 const resetFiltersBtn = document.getElementById('resetFiltersBtn');
 const resetAllBtn = document.getElementById('resetAllBtn');
 const autoSaveStatus = document.getElementById('autoSaveStatus');
+
+// Studio UI Elements
+const previewStageSection = document.getElementById('previewStageSection');
+const mobilePinBtn = document.getElementById('mobilePinBtn');
+const stageMetaBadge = document.getElementById('stageMetaBadge');
 
 // Full-Bleed Elements
 const fullbleedGradient = document.getElementById('fullbleedGradient');
@@ -105,12 +111,11 @@ const quoteAuthorWrap = document.getElementById('quoteAuthorWrap');
 const quoteAuthorName = document.getElementById('quoteAuthorName');
 const quoteAuthorRole = document.getElementById('quoteAuthorRole');
 
-// Clean Footer Elements
-const cardFooter = document.getElementById('cardFooter');
+// Footer Elements
 const footerBrand = document.getElementById('footerBrand');
+const footerDateSlot = document.getElementById('footerDateSlot');
 const footerDate = document.getElementById('footerDate');
 const footerCta = document.getElementById('footerCta');
-const footerAccentBar = document.getElementById('footerAccentBar');
 
 const toggleBadge = document.getElementById('toggleBadge');
 const badgeOptions = document.getElementById('badgeOptions');
@@ -136,23 +141,84 @@ const copyBtnText = document.getElementById('copyBtnText');
 const toastEl = document.getElementById('toast');
 
 // ----------------------------
+// 6 Distinct Theme Specifications
+// ----------------------------
+const THEMES = {
+    classic: {
+        label: 'ব্র্যান্ড ক্লাসিক',
+        dateInHeader: false,
+        headlineFirst: false,
+        splitHeader: false,
+        canvasRadius: 10,
+        defaultAlign: 'text-center',
+        placeholder: 'এখানে শিরোনাম লিখুন'
+    },
+    white: {
+        label: 'পত্রিকা এডিটোরিয়াল',
+        dateInHeader: true,
+        headlineFirst: true,
+        splitHeader: true,
+        canvasRadius: 0,
+        defaultAlign: 'text-left',
+        placeholder: 'এখানে শিরোনাম লিখুন'
+    },
+    breaking: {
+        label: 'টিভি ব্রেকিং',
+        dateInHeader: true,
+        headlineFirst: false,
+        splitHeader: true,
+        canvasRadius: 3,
+        defaultAlign: 'text-center',
+        placeholder: 'এখানে ব্রেকিং শিরোনাম লিখুন'
+    },
+    midnight: {
+        label: 'ডার্ক ম্যাগাজিন',
+        dateInHeader: true,
+        headlineFirst: false,
+        splitHeader: true,
+        canvasRadius: 10,
+        defaultAlign: 'text-left',
+        placeholder: 'এখানে শিরোনাম লিখুন'
+    },
+    quote: {
+        label: 'কোট কার্ড',
+        dateInHeader: false,
+        headlineFirst: false,
+        splitHeader: false,
+        canvasRadius: 999,
+        defaultAlign: 'text-center',
+        placeholder: 'এখানে গুরুত্বপূর্ণ উক্তিটি লিখুন...'
+    },
+    fullbleed: {
+        label: 'ফুল-ব্লিড কভার',
+        dateInHeader: false,
+        headlineFirst: false,
+        splitHeader: false,
+        canvasRadius: 0,
+        defaultAlign: 'text-center',
+        placeholder: 'এখানে শিরোনাম লিখুন'
+    }
+};
+
+// ----------------------------
 // App State
 // ----------------------------
 const state = {
-    photoMode: 'single', // 'single' | 'dual'
-    activeSlot: 0,       // 0 = Main / Left, 1 = Right
+    photoMode: 'single',
+    activeSlot: 0,
     slots: [createEmptySlot(), createEmptySlot()],
     showDualLabels: false,
     showVsBadge: false,
     frameHeight: 240,
-    quoteCircleSize: 136,
+    quoteCircleSize: 126,
     fullbleedHeight: 460,
     showShade: false,
-    theme: 'classic',    // 'classic' | 'breaking' | 'white' | 'quote' | 'fullbleed'
-    ratio: 'auto',       // 'auto' | '1:1' | '4:5'
+    theme: 'classic',
+    ratio: 'auto',
     fontClass: 'font-solaiman',
     fontSize: 22,
     lineHeight: 1.4,
+    headlineAlign: 'text-center',
     showBadge: false,
     showCredit: false,
     showLogo: true,
@@ -161,6 +227,7 @@ const state = {
     customLogoDataUrl: null,
     exportFormat: 'png',
     dateManuallyEdited: false,
+    mobilePinned: false,
     savedRange: null
 };
 
@@ -191,6 +258,70 @@ function showToast(message) {
 }
 
 // ----------------------------
+// Studio Tabs & Mobile Preview Pin
+// ----------------------------
+function switchStudioTab(tabKey) {
+    document.querySelectorAll('.studio-tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabKey;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-[#3E7300]', active);
+        btn.classList.toggle('border-slate-200', active);
+        btn.classList.toggle('-mb-px', active);
+        btn.classList.toggle('text-slate-500', !active);
+        btn.classList.toggle('border-transparent', !active);
+    });
+
+    document.querySelectorAll('.studio-tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.dataset.panel !== tabKey);
+    });
+}
+
+document.querySelectorAll('.studio-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchStudioTab(btn.dataset.tab));
+});
+
+if (mobilePinBtn) {
+    mobilePinBtn.addEventListener('click', () => {
+        state.mobilePinned = !state.mobilePinned;
+
+        previewStageSection.classList.toggle('sticky', state.mobilePinned);
+        previewStageSection.classList.toggle('top-[56px]', state.mobilePinned);
+        previewStageSection.classList.toggle('z-20', state.mobilePinned);
+        previewStageSection.classList.toggle('max-h-[44vh]', state.mobilePinned);
+        previewStageSection.classList.toggle('overflow-y-auto', state.mobilePinned);
+        previewStageSection.classList.toggle('rounded-2xl', state.mobilePinned);
+        previewStageSection.classList.toggle('shadow-lg', state.mobilePinned);
+
+        mobilePinBtn.classList.toggle('bg-[#3E7300]', state.mobilePinned);
+        mobilePinBtn.classList.toggle('text-white', state.mobilePinned);
+        mobilePinBtn.classList.toggle('border-[#3E7300]', state.mobilePinned);
+        mobilePinBtn.classList.toggle('bg-white', !state.mobilePinned);
+        mobilePinBtn.classList.toggle('text-slate-700', !state.mobilePinned);
+        mobilePinBtn.classList.toggle('border-slate-300', !state.mobilePinned);
+
+        const labelSpan = mobilePinBtn.querySelector('span');
+        if (labelSpan) {
+            labelSpan.textContent = state.mobilePinned ? 'পিন চালু' : 'পিন প্রিভিউ';
+        }
+        showToast(state.mobilePinned ? 'মোবাইল প্রিভিউ ওপরে পিন করা হয়েছে' : 'প্রিভিউ পিন বন্ধ করা হয়েছে');
+    });
+}
+
+const RATIO_LABELS = {
+    auto: 'অটো',
+    '1:1': '1:1 স্কয়ার',
+    '4:5': '4:5 পোর্ট্রেট'
+};
+
+function updateStageMetaBadge() {
+    if (!stageMetaBadge) return;
+    const tLabel = THEMES[state.theme]?.label || 'ব্র্যান্ড ক্লাসিক';
+    const rLabel = RATIO_LABELS[state.ratio] || 'অটো';
+    const modeSuffix = state.photoMode === 'dual' && state.theme !== 'quote' ? ' • ডুয়াল' : '';
+    stageMetaBadge.textContent = `${tLabel} • ${rLabel}${modeSuffix}`;
+}
+
+// ----------------------------
 // Auto-Save & Brand Presets
 // ----------------------------
 function scheduleAutoSave() {
@@ -212,6 +343,7 @@ function saveDraftToStorage() {
         fontClass: state.fontClass,
         fontSize: state.fontSize,
         lineHeight: state.lineHeight,
+        headlineAlign: state.headlineAlign,
         frameHeight: state.frameHeight,
         quoteCircleSize: state.quoteCircleSize,
         fullbleedHeight: state.fullbleedHeight,
@@ -261,7 +393,7 @@ function updatePresetUI() {
         clearBrandPresetBtn.classList.remove('hidden');
     } else {
         presetStatusText.textContent = 'ডিফল্ট ব্র্যান্ড সেটিংস চলছে';
-        presetStatusText.className = 'text-[11px] text-slate-500';
+        presetStatusText.className = 'text-[11px] text-slate-600';
         clearBrandPresetBtn.classList.add('hidden');
     }
 }
@@ -282,9 +414,8 @@ function applyBrandPresetData(preset) {
         photoCreditText.textContent = preset.creditText;
     }
 
-    applyLogoUI();
     applyFontUI();
-    applyTheme(state.theme);
+    applyTheme(state.theme, false);
 }
 
 saveBrandPresetBtn.addEventListener('click', () => {
@@ -317,7 +448,6 @@ clearBrandPresetBtn.addEventListener('click', () => {
     state.logoAlign = 'justify-center';
     state.logoSize = DEFAULT_LOGO_SIZE;
     footerBrand.textContent = '© Protibedon Chitro';
-    // footerCta.textContent = 'বিস্তারিত কমেন্টে';
     applyLogoUI();
     updatePresetUI();
     scheduleAutoSave();
@@ -342,8 +472,11 @@ function restoreFromStorage() {
             state.fontClass = FONT_CLASSES.includes(draft.fontClass) ? draft.fontClass : 'font-solaiman';
             state.fontSize = Number(draft.fontSize) || 22;
             state.lineHeight = Number(draft.lineHeight) || 1.4;
+            state.headlineAlign = ['text-left', 'text-center', 'text-right'].includes(draft.headlineAlign)
+                ? draft.headlineAlign
+                : THEMES[state.theme].defaultAlign;
             state.frameHeight = Number(draft.frameHeight) || 240;
-            state.quoteCircleSize = Number(draft.quoteCircleSize) || 136;
+            state.quoteCircleSize = Number(draft.quoteCircleSize) || 126;
             state.fullbleedHeight = Number(draft.fullbleedHeight) || 460;
             state.showShade = Boolean(draft.showShade);
             state.showBadge = Boolean(draft.showBadge);
@@ -400,14 +533,14 @@ function restoreFromStorage() {
         lineHeightVal.textContent = state.lineHeight;
 
         applyFontUI();
-        applyLogoUI();
         applyFormatUI();
-        applyTheme(state.theme);
+        applyTheme(state.theme, false);
+        applyHeadlineAlignUI();
         updatePhotoModeUI();
         updatePresetUI();
     } catch (err) {
         console.warn('Could not restore saved state:', err);
-        applyTheme('classic');
+        applyTheme('classic', false);
         updatePhotoModeUI();
     } finally {
         isRestoring = false;
@@ -415,11 +548,133 @@ function restoreFromStorage() {
 }
 
 // ----------------------------
+// Clean CSS-Driven Theme Switching
+// ----------------------------
+function applyTheme(themeKey, userTriggered = false) {
+    state.theme = THEMES[themeKey] ? themeKey : 'classic';
+    const t = THEMES[state.theme];
+    const isQuote = state.theme === 'quote';
+    const isFullbleed = state.theme === 'fullbleed';
+
+    // Set single clean data-theme attribute (drives all theme-specific CSS)
+    card.dataset.theme = state.theme;
+
+    // 1. Place Date in Header or Footer per Theme Architecture
+    if (t.dateInHeader) {
+        headerDateSlot.appendChild(footerDate);
+        headerDateSlot.classList.remove('hidden');
+        footerDateSlot.classList.add('hidden');
+    } else {
+        footerDateSlot.appendChild(footerDate);
+        headerDateSlot.classList.add('hidden');
+        footerDateSlot.classList.remove('hidden');
+    }
+
+    // 2. Clean DOM Order for Headline-First (Editorial White) vs Photo-First
+    if (t.headlineFirst) {
+        cardBody.appendChild(quoteBadgeWrap);
+        cardBody.appendChild(textStack);
+        cardBody.appendChild(imageFrame);
+        cardBody.appendChild(fullbleedGradient);
+    } else {
+        cardBody.appendChild(quoteBadgeWrap);
+        cardBody.appendChild(imageFrame);
+        cardBody.appendChild(fullbleedGradient);
+        cardBody.appendChild(textStack);
+    }
+
+    // 3. Apply Ideal Default Alignment When User Switches Theme
+    if (userTriggered) {
+        state.headlineAlign = t.defaultAlign;
+        applyHeadlineAlignUI();
+    }
+
+    // 4. Toggle Theme-Specific Sections
+    fullbleedGradient.classList.toggle('hidden', !isFullbleed);
+    fullbleedHeaderWrap.classList.toggle('hidden', !isFullbleed);
+    fullbleedHeaderWrap.classList.toggle('flex', isFullbleed);
+
+    imagePlaceholder.classList.toggle('pb-24', isFullbleed);
+    imagePlaceholder.classList.toggle('pt-14', isFullbleed);
+    dualPlaceholders.classList.toggle('pb-24', isFullbleed);
+    dualPlaceholders.classList.toggle('pt-14', isFullbleed);
+
+    headline.setAttribute('data-placeholder', t.placeholder);
+
+    if (isQuote && state.photoMode === 'dual') {
+        state.photoMode = 'single';
+        state.activeSlot = 0;
+    }
+
+    quoteDecor.classList.toggle('hidden', !isQuote);
+    quoteAuthorWrap.classList.toggle('hidden', !isQuote);
+
+    // 5. Slider Range per Mode
+    if (isFullbleed) {
+        frameHeightLabel.textContent = 'কার্ডের উচ্চতা';
+        frameHeightSlider.min = 360;
+        frameHeightSlider.max = 580;
+        frameHeightSlider.value = state.fullbleedHeight;
+    } else if (isQuote) {
+        frameHeightLabel.textContent = 'বক্তার ছবির সাইজ';
+        frameHeightSlider.min = 100;
+        frameHeightSlider.max = 180;
+        frameHeightSlider.value = state.quoteCircleSize;
+    } else {
+        frameHeightLabel.textContent = 'ছবির উচ্চতা';
+        frameHeightSlider.min = 160;
+        frameHeightSlider.max = 350;
+        frameHeightSlider.value = state.frameHeight;
+    }
+
+    // 6. Active Theme Button UI
+    document.querySelectorAll('.theme-btn').forEach((btn) => {
+        const active = btn.dataset.theme === state.theme;
+        btn.classList.toggle('border-2', active);
+        btn.classList.toggle('border-[#3E7300]', active);
+        btn.classList.toggle('bg-[#F4F9EC]', active);
+        btn.classList.toggle('text-[#2A4D00]', active);
+        btn.classList.toggle('border', !active);
+        btn.classList.toggle('border-slate-200', !active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-slate-700', !active);
+    });
+
+    applyLogoUI();
+    applyAspectRatio(false);
+    applyImageFrameDimensions();
+    updatePhotoModeUI();
+    updateStageMetaBadge();
+    requestAnimationFrame(() => renderImageCanvas());
+    scheduleAutoSave();
+}
+
+function applyImageFrameDimensions() {
+    if (state.theme === 'fullbleed') {
+        imageFrame.style.width = '';
+        imageFrame.style.height = '';
+        frameHeightVal.textContent = state.ratio === 'auto' ? `${state.fullbleedHeight}px` : state.ratio;
+    } else if (state.theme === 'quote') {
+        imageFrame.style.width = `${state.quoteCircleSize}px`;
+        imageFrame.style.height = `${state.quoteCircleSize}px`;
+        frameHeightVal.textContent = `${state.quoteCircleSize}px`;
+    } else {
+        imageFrame.style.width = '100%';
+        imageFrame.style.height = `${state.frameHeight}px`;
+        frameHeightVal.textContent = `${state.frameHeight}px`;
+    }
+}
+
+document.querySelectorAll('.theme-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applyTheme(btn.dataset.theme, true));
+});
+
+// ----------------------------
 // Dual Photo Mode Controls
 // ----------------------------
 function setPhotoMode(mode) {
     if (mode === 'dual' && state.theme === 'quote') {
-        applyTheme('classic');
+        applyTheme('classic', true);
         showToast('কোট কার্ডে একক ছবি ব্যবহৃত হয়, তাই ব্র্যান্ড ক্লাসিক থিমে নেওয়া হলো');
     }
 
@@ -430,6 +685,7 @@ function setPhotoMode(mode) {
 
     updatePhotoModeUI();
     renderImageCanvas();
+    updateStageMetaBadge();
     scheduleAutoSave();
 }
 
@@ -440,13 +696,13 @@ function setActiveSlot(slotIndex) {
 
 function updatePhotoModeUI() {
     const isDual = state.photoMode === 'dual' && state.theme !== 'quote';
-    const isFullbleed = state.theme === 'fullbleed';
+    const isEdgePhoto = THEMES[state.theme]?.canvasRadius === 0;
 
     document.querySelectorAll('.photo-mode-btn').forEach((btn) => {
         const active = btn.dataset.mode === (isDual ? 'dual' : 'single');
         btn.classList.toggle('bg-white', active);
         btn.classList.toggle('text-[#3E7300]', active);
-        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('shadow-xs', active);
         btn.classList.toggle('text-slate-600', !active);
     });
 
@@ -461,7 +717,7 @@ function updatePhotoModeUI() {
 
         btn.classList.toggle('bg-[#3E7300]', active);
         btn.classList.toggle('text-white', active);
-        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('shadow-xs', active);
         btn.classList.toggle('bg-white', !active);
         btn.classList.toggle('text-slate-700', !active);
         btn.classList.toggle('border', !active);
@@ -474,12 +730,12 @@ function updatePhotoModeUI() {
         activeSlotTag.classList.remove('hidden');
         uploadBtn.textContent = state.slots[state.activeSlot].image ? `${slotLabel} বদলান` : `${slotLabel} নির্বাচন করুন`;
         removeImgBtn.textContent = `${slotLabel} মুছুন`;
-        dropZoneHint.innerHTML = `এখন <strong>${slotLabel}</strong> সিলেক্ট আছে • ড্র্যাগ বা <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px]">Ctrl+V</kbd> করুন`;
+        dropZoneHint.innerHTML = `এখন <strong>${slotLabel}</strong> সিলেক্ট আছে • ড্র্যাগ বা <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-sans">Ctrl+V</kbd> করুন`;
     } else {
         activeSlotTag.classList.add('hidden');
         uploadBtn.textContent = state.slots[0].image ? 'ছবি পরিবর্তন করুন' : 'ছবি নির্বাচন করুন';
         removeImgBtn.textContent = 'ছবি মুছুন';
-        dropZoneHint.innerHTML = 'ড্র্যাগ করে ছাড়ুন অথবা <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px]">Ctrl+V</kbd> দিয়ে পেস্ট করুন';
+        dropZoneHint.innerHTML = 'ড্র্যাগ করে ছাড়ুন অথবা <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-sans">Ctrl+V</kbd> দিয়ে পেস্ট করুন';
     }
 
     if (isDual) {
@@ -491,6 +747,7 @@ function updatePhotoModeUI() {
 
     const anyImage = hasAnyVisibleImage();
     imageCanvas.classList.toggle('hidden', !anyImage);
+    imageFrame.classList.toggle('has-image', anyImage);
 
     if (isDual) {
         imagePlaceholder.classList.add('hidden');
@@ -507,13 +764,13 @@ function updatePhotoModeUI() {
     dragHint.classList.toggle('hidden', !anyImage || state.theme === 'quote');
 
     if (anyImage) {
-        imageFrame.classList.remove('border', 'border-dashed', 'border-[#bbb]', 'bg-[#f0f0f0]', 'bg-[#e7efe0]', 'cursor-pointer');
+        imageFrame.classList.remove('border', 'border-dashed', 'border-[#bbb]', 'bg-[#f0f0f0]', 'bg-[#e9edf2]', 'cursor-pointer');
         imageFrame.classList.add('cursor-grab', 'bg-transparent');
-    } else if (isFullbleed) {
+    } else if (isEdgePhoto || state.theme === 'quote') {
         imageFrame.classList.remove('border', 'border-dashed', 'border-[#bbb]', 'bg-[#f0f0f0]', 'cursor-grab', 'cursor-grabbing', 'bg-transparent');
-        imageFrame.classList.add('bg-[#e7efe0]', 'cursor-pointer');
+        imageFrame.classList.add('bg-[#e9edf2]', 'cursor-pointer');
     } else {
-        imageFrame.classList.remove('bg-[#e7efe0]', 'cursor-grab', 'cursor-grabbing', 'bg-transparent');
+        imageFrame.classList.remove('bg-[#e9edf2]', 'cursor-grab', 'cursor-grabbing', 'bg-transparent');
         imageFrame.classList.add('border', 'border-dashed', 'border-[#bbb]', 'bg-[#f0f0f0]', 'cursor-pointer');
     }
 
@@ -522,6 +779,7 @@ function updatePhotoModeUI() {
 
     syncSlidersFromActiveSlot();
     updateOverlayVisibility();
+    updateStageMetaBadge();
 }
 
 document.querySelectorAll('.photo-mode-btn').forEach((btn) => {
@@ -591,231 +849,6 @@ function setDualLabelPreset(leftText, rightText) {
 }
 
 // ----------------------------
-// Brand-Matched Standard Themes (Clean Footer Colors)
-// ----------------------------
-const THEMES = {
-    classic: {
-        cardBg: 'linear-gradient(to bottom, #FFFFFF 0%, #F4F9EC 48%, #E2F0CE 100%)',
-        cardBorder: '#CBE2AE',
-        logoBarBg: 'transparent',
-        logoBarBorder: 'none',
-        headlineColor: '#111827',
-        footerBg: '#3E7300',
-        footerText: '#FFFFFF',
-        accentBarBg: '#F23838',
-        badgeBg: '#E52E2E',
-        badgeText: '#FFFFFF',
-        quoteIconColor: '#F23838',
-        authorNameColor: '#111827',
-        placeholder: 'এখানে শিরোনাম লিখুন'
-    },
-    breaking: {
-        cardBg: 'linear-gradient(to bottom, #8F1616 0%, #450A0A 58%, #180404 100%)',
-        cardBorder: '#991B1B',
-        logoBarBg: '#FFFFFF',
-        logoBarBorder: '3px solid #F23838',
-        headlineColor: '#FFFFFF',
-        footerBg: '#C81E1E',
-        footerText: '#FFFFFF',
-        accentBarBg: '#FACC15',
-        badgeBg: '#FACC15',
-        badgeText: '#111827',
-        quoteIconColor: '#FACC15',
-        authorNameColor: '#FACC15',
-        placeholder: 'এখানে ব্রেকিং শিরোনাম লিখুন'
-    },
-    white: {
-        cardBg: '#FFFFFF',
-        cardBorder: '#E2E8F0',
-        logoBarBg: '#FFFFFF',
-        logoBarBorder: '1px solid #EEF2E6',
-        headlineColor: '#111827',
-        footerBg: '#19290C',
-        footerText: '#FFFFFF',
-        accentBarBg: '#F23838',
-        badgeBg: '#3E7300',
-        badgeText: '#FFFFFF',
-        quoteIconColor: '#3E7300',
-        authorNameColor: '#3E7300',
-        placeholder: 'এখানে শিরোনাম লিখুন'
-    },
-    quote: {
-        cardBg: 'linear-gradient(to bottom, #1B2E10 0%, #0D1707 100%)',
-        cardBorder: '#2D4A1B',
-        logoBarBg: '#FFFFFF',
-        logoBarBorder: '3px solid #3E7300',
-        headlineColor: '#F8FAFC',
-        footerBg: '#091005',
-        footerText: '#F1F5F9',
-        accentBarBg: '#F23838',
-        badgeBg: '#F23838',
-        badgeText: '#FFFFFF',
-        quoteIconColor: '#F23838',
-        authorNameColor: '#A3E635',
-        placeholder: 'এখানে গুরুত্বপূর্ণ উক্তিটি লিখুন...'
-    },
-    fullbleed: {
-        cardBg: '#0D1707',
-        cardBorder: '#2D4A1B',
-        logoBarBg: 'transparent',
-        logoBarBorder: 'none',
-        headlineColor: '#FFFFFF',
-        footerBg: '#3E7300',
-        footerText: '#FFFFFF',
-        accentBarBg: '#F23838',
-        badgeBg: '#F23838',
-        badgeText: '#FFFFFF',
-        quoteIconColor: '#F23838',
-        authorNameColor: '#A3E635',
-        placeholder: 'এখানে বড় শিরোনাম লিখুন'
-    }
-};
-
-function applyTheme(themeKey) {
-    state.theme = themeKey;
-    const t = THEMES[themeKey];
-    const isQuote = themeKey === 'quote';
-    const isFullbleed = themeKey === 'fullbleed';
-
-    card.style.background = t.cardBg;
-    card.style.borderColor = t.cardBorder;
-
-    logoContainer.style.backgroundColor = t.logoBarBg;
-    logoContainer.style.borderBottom = t.logoBarBorder;
-
-    // Floating white logo pill in Full-Bleed mode vs standard masthead bar
-    logoContainer.classList.toggle('absolute', isFullbleed);
-    logoContainer.classList.toggle('top-0', isFullbleed);
-    logoContainer.classList.toggle('left-0', isFullbleed);
-    logoContainer.classList.toggle('right-0', isFullbleed);
-    logoContainer.classList.toggle('pointer-events-none', isFullbleed);
-    logoContainer.classList.toggle('py-2.5', !isFullbleed);
-    logoContainer.classList.toggle('pt-3', isFullbleed);
-    logoContainer.classList.toggle('pb-0', isFullbleed);
-
-    logoPill.classList.toggle('bg-white/95', isFullbleed);
-    logoPill.classList.toggle('px-3', isFullbleed);
-    logoPill.classList.toggle('py-1.5', isFullbleed);
-    logoPill.classList.toggle('rounded-lg', isFullbleed);
-    logoPill.classList.toggle('shadow-md', isFullbleed);
-    logoPill.classList.toggle('border-b-2', isFullbleed);
-    logoPill.classList.toggle('border-[#F23838]', isFullbleed);
-
-    // Card Body layout
-    cardBody.classList.toggle('justify-end', isFullbleed);
-    cardBody.classList.toggle('justify-center', !isFullbleed);
-    cardBody.classList.toggle('pt-[84px]', isFullbleed);
-    cardBody.classList.toggle('pb-[18px]', isFullbleed);
-    cardBody.classList.toggle('pt-2.5', !isFullbleed);
-    cardBody.classList.toggle('pb-3', !isFullbleed);
-
-    // Full-Bleed gradient & brand header accent
-    fullbleedGradient.classList.toggle('hidden', !isFullbleed);
-    fullbleedHeaderWrap.classList.toggle('hidden', !isFullbleed);
-    fullbleedHeaderWrap.classList.toggle('flex', isFullbleed);
-    textStack.classList.toggle('pointer-events-none', isFullbleed);
-
-    // Placeholders stay clear of top logo pill & bottom headline in Full-Bleed
-    imagePlaceholder.classList.toggle('pb-24', isFullbleed);
-    imagePlaceholder.classList.toggle('pt-14', isFullbleed);
-    dualPlaceholders.classList.toggle('pb-24', isFullbleed);
-    dualPlaceholders.classList.toggle('pt-14', isFullbleed);
-
-    // Headline styling
-    headline.style.color = t.headlineColor;
-    headline.style.textShadow = isFullbleed ? '0 2px 10px rgba(0, 0, 0, 0.82)' : 'none';
-    headline.setAttribute('data-placeholder', t.placeholder);
-
-    // Clean Footer Colors
-    cardFooter.style.backgroundColor = t.footerBg;
-    cardFooter.style.color = t.footerText;
-    footerAccentBar.style.backgroundColor = t.accentBarBg;
-
-    newsCategoryBadge.style.backgroundColor = t.badgeBg;
-    newsCategoryBadge.style.color = t.badgeText;
-    quoteCategoryBadge.style.backgroundColor = t.badgeBg;
-    quoteCategoryBadge.style.color = t.badgeText;
-    fullbleedCategoryBadge.style.backgroundColor = t.badgeBg;
-    fullbleedCategoryBadge.style.color = t.badgeText;
-
-    quoteDecor.style.color = t.quoteIconColor;
-    quoteAuthorName.style.color = t.authorNameColor;
-
-    if (isQuote && state.photoMode === 'dual') {
-        state.photoMode = 'single';
-        state.activeSlot = 0;
-    }
-
-    quoteDecor.classList.toggle('hidden', !isQuote);
-    quoteAuthorWrap.classList.toggle('hidden', !isQuote);
-
-    // Reset imageFrame layout classes cleanly for all 3 modes
-    imageFrame.classList.remove(
-        'relative', 'absolute', 'inset-0', 'w-full', 'h-full', 'my-[4px]', 'my-0',
-        'rounded-[12px]', 'rounded-none', 'rounded-full', 'mx-auto',
-        'ring-[3px]', 'ring-[#F23838]', 'shadow-lg', 'z-0'
-    );
-
-    if (isFullbleed) {
-        imageFrame.classList.add('absolute', 'inset-0', 'w-full', 'h-full', 'my-0', 'rounded-none', 'z-0');
-        frameHeightLabel.textContent = 'কার্ডের উচ্চতা';
-        frameHeightSlider.min = 360;
-        frameHeightSlider.max = 580;
-        frameHeightSlider.value = state.fullbleedHeight;
-    } else if (isQuote) {
-        imageFrame.classList.add('relative', 'mx-auto', 'my-[4px]', 'rounded-full', 'ring-[3px]', 'ring-[#F23838]', 'shadow-lg');
-        frameHeightLabel.textContent = 'বক্তার ছবির সাইজ';
-        frameHeightSlider.min = 100;
-        frameHeightSlider.max = 190;
-        frameHeightSlider.value = state.quoteCircleSize;
-    } else {
-        imageFrame.classList.add('relative', 'w-full', 'my-[4px]', 'rounded-[12px]');
-        frameHeightLabel.textContent = 'ফ্রেমের উচ্চতা';
-        frameHeightSlider.min = 160;
-        frameHeightSlider.max = 350;
-        frameHeightSlider.value = state.frameHeight;
-    }
-
-    document.querySelectorAll('.theme-btn').forEach((btn) => {
-        const active = btn.dataset.theme === themeKey;
-        btn.classList.toggle('border-2', active);
-        btn.classList.toggle('border-[#3E7300]', active);
-        btn.classList.toggle('bg-[#F4F9EC]', active);
-        btn.classList.toggle('text-[#2A4D00]', active);
-        btn.classList.toggle('border', !active);
-        btn.classList.toggle('border-slate-200', !active);
-        btn.classList.toggle('bg-white', !active);
-        btn.classList.toggle('text-slate-700', !active);
-    });
-
-    applyAspectRatio(false);
-    applyImageFrameDimensions();
-    updatePhotoModeUI();
-    requestAnimationFrame(() => renderImageCanvas());
-    scheduleAutoSave();
-}
-
-function applyImageFrameDimensions() {
-    if (state.theme === 'fullbleed') {
-        imageFrame.style.width = '';
-        imageFrame.style.height = '';
-        frameHeightVal.textContent = state.ratio === 'auto' ? `${state.fullbleedHeight}px` : state.ratio;
-    } else if (state.theme === 'quote') {
-        imageFrame.style.width = `${state.quoteCircleSize}px`;
-        imageFrame.style.height = `${state.quoteCircleSize}px`;
-        frameHeightVal.textContent = `${state.quoteCircleSize}px`;
-    } else {
-        imageFrame.style.width = '100%';
-        imageFrame.style.height = `${state.frameHeight}px`;
-        frameHeightVal.textContent = `${state.frameHeight}px`;
-    }
-}
-
-document.querySelectorAll('.theme-btn').forEach((btn) => {
-    btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
-});
-
-// ----------------------------
 // Aspect Ratio Switcher
 // ----------------------------
 function applyAspectRatio(userTriggered = false) {
@@ -825,17 +858,17 @@ function applyAspectRatio(userTriggered = false) {
     if (state.ratio === '1:1') {
         card.style.minHeight = `${Math.round(width)}px`;
         if (userTriggered && state.theme !== 'quote' && !isFullbleed) {
-            state.frameHeight = 195;
-            frameHeightSlider.value = 195;
+            state.frameHeight = 205;
+            frameHeightSlider.value = 205;
         }
     } else if (state.ratio === '4:5') {
         card.style.minHeight = `${Math.round(width * 1.25)}px`;
         if (userTriggered && state.theme !== 'quote' && !isFullbleed) {
-            state.frameHeight = 255;
-            frameHeightSlider.value = 255;
+            state.frameHeight = 270;
+            frameHeightSlider.value = 270;
         }
     } else {
-        card.style.minHeight = isFullbleed ? `${state.fullbleedHeight}px` : '340px';
+        card.style.minHeight = isFullbleed ? `${state.fullbleedHeight}px` : '360px';
         if (userTriggered && state.theme !== 'quote' && !isFullbleed) {
             state.frameHeight = 240;
             frameHeightSlider.value = 240;
@@ -847,13 +880,12 @@ function applyAspectRatio(userTriggered = false) {
     document.querySelectorAll('.ratio-btn').forEach((btn) => {
         const active = btn.dataset.ratio === state.ratio;
         btn.classList.toggle('bg-[#3E7300]', active);
-        btn.classList.toggle('border-[#3E7300]', active);
         btn.classList.toggle('text-white', active);
-        btn.classList.toggle('bg-slate-50', !active);
-        btn.classList.toggle('border-slate-200', !active);
-        btn.classList.toggle('text-slate-700', !active);
+        btn.classList.toggle('shadow-xs', active);
+        btn.classList.toggle('text-slate-600', !active);
     });
 
+    updateStageMetaBadge();
     requestAnimationFrame(() => renderImageCanvas());
     if (userTriggered) scheduleAutoSave();
 }
@@ -866,9 +898,10 @@ document.querySelectorAll('.ratio-btn').forEach((btn) => {
 });
 
 // ----------------------------
-// Bengali Font Selector
+// Bengali Font & Headline Align
 // ----------------------------
 const FONT_CLASSES = ['font-solaiman', 'font-hind', 'font-notoserif', 'font-tiro'];
+const ALIGN_CLASSES = ['text-left', 'text-center', 'text-right'];
 
 function applyFontUI() {
     card.classList.remove(...FONT_CLASSES);
@@ -880,6 +913,36 @@ fontSelect.addEventListener('change', () => {
     state.fontClass = fontSelect.value;
     applyFontUI();
     scheduleAutoSave();
+});
+
+function applyHeadlineAlignUI() {
+    headline.classList.remove(...ALIGN_CLASSES);
+    headline.classList.add(state.headlineAlign);
+
+    fullbleedHeaderWrap.classList.remove('items-start', 'items-center', 'items-end');
+    if (state.headlineAlign === 'text-left') {
+        fullbleedHeaderWrap.classList.add('items-start');
+    } else if (state.headlineAlign === 'text-right') {
+        fullbleedHeaderWrap.classList.add('items-end');
+    } else {
+        fullbleedHeaderWrap.classList.add('items-center');
+    }
+
+    document.querySelectorAll('.headline-align-btn').forEach((btn) => {
+        const active = btn.dataset.align === state.headlineAlign;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-[#3E7300]', active);
+        btn.classList.toggle('shadow-xs', active);
+        btn.classList.toggle('text-slate-600', !active);
+    });
+}
+
+document.querySelectorAll('.headline-align-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        state.headlineAlign = btn.dataset.align;
+        applyHeadlineAlignUI();
+        scheduleAutoSave();
+    });
 });
 
 // ----------------------------
@@ -899,8 +962,11 @@ function updateOverlayVisibility() {
     const isDual = state.photoMode === 'dual' && !isQuote;
 
     newsBadgeWrap.classList.toggle('hidden', !state.showBadge || isQuote || isFullbleed);
-    quoteBadgeWrap.classList.toggle('hidden', !state.showBadge || !isQuote);
-    quoteBadgeWrap.classList.toggle('flex', state.showBadge && isQuote);
+
+    const showQuoteBadge = state.showBadge && isQuote;
+    quoteBadgeWrap.classList.toggle('hidden', !showQuoteBadge);
+    quoteBadgeWrap.classList.toggle('flex', showQuoteBadge);
+
     fullbleedCategoryBadge.classList.toggle('hidden', !state.showBadge || !isFullbleed);
 
     photoCreditWrap.classList.toggle('hidden', !state.showCredit || isQuote);
@@ -980,11 +1046,18 @@ photoCreditText.addEventListener('input', () => {
 // Custom Logo & Alignment
 // ----------------------------
 function applyLogoUI() {
-    toggleLogo.checked = state.showLogo;
-    logoContainer.classList.toggle('hidden', !state.showLogo);
+    const t = THEMES[state.theme] || THEMES.classic;
 
-    logoContainer.classList.remove('justify-start', 'justify-center', 'justify-end');
-    logoContainer.classList.add(state.logoAlign);
+    toggleLogo.checked = state.showLogo;
+    logoPill.classList.toggle('hidden', !state.showLogo);
+    logoContainer.classList.toggle('hidden', !state.showLogo && !t.splitHeader);
+
+    logoContainer.classList.remove('justify-start', 'justify-center', 'justify-end', 'justify-between');
+    if (t.splitHeader) {
+        logoContainer.classList.add('justify-between');
+    } else {
+        logoContainer.classList.add(state.logoAlign);
+    }
 
     watermark.style.width = `${state.logoSize}px`;
     logoSizeSlider.value = state.logoSize;
@@ -1001,10 +1074,7 @@ function applyLogoUI() {
     document.querySelectorAll('.logo-align-btn').forEach((b) => {
         const active = b.dataset.align === state.logoAlign;
         b.classList.toggle('bg-[#3E7300]', active);
-        b.classList.toggle('border-[#3E7300]', active);
         b.classList.toggle('text-white', active);
-        b.classList.toggle('bg-white', !active);
-        b.classList.toggle('border-slate-200', !active);
         b.classList.toggle('text-slate-600', !active);
     });
 }
@@ -1209,7 +1279,7 @@ window.addEventListener('paste', (e) => {
 });
 
 // ----------------------------
-// High-Res Canvas Renderer (Single + Dual Split + Full-Bleed Edge-to-Edge)
+// High-Res Canvas Renderer
 // ----------------------------
 function drawRoundedRectPath(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -1302,6 +1372,8 @@ function renderImageCanvas() {
     const ctx = imageCanvas.getContext('2d');
     ctx.clearRect(0, 0, cw, ch);
 
+    const radius = THEMES[state.theme]?.canvasRadius ?? 10;
+
     ctx.save();
     if (state.theme === 'quote') {
         ctx.beginPath();
@@ -1310,12 +1382,12 @@ function renderImageCanvas() {
         ctx.clip();
         drawSlotOnContext(ctx, 0);
     } else {
-        if (state.theme === 'fullbleed') {
+        if (radius <= 0) {
             ctx.beginPath();
             ctx.rect(0, 0, cw, ch);
             ctx.clip();
         } else {
-            drawRoundedRectPath(ctx, 0, 0, cw, ch, 12 * scaleFactor);
+            drawRoundedRectPath(ctx, 0, 0, cw, ch, radius * scaleFactor);
             ctx.clip();
         }
 
@@ -1361,7 +1433,7 @@ resizeObserver.observe(card);
 resizeObserver.observe(imageFrame);
 
 // ----------------------------
-// Image Framing & Filter Sliders (Bound to Active Slot)
+// Image Framing & Filter Sliders
 // ----------------------------
 function syncSlidersFromActiveSlot() {
     const slot = getActiveSlot();
@@ -1481,10 +1553,10 @@ resetImageTransformBtn.addEventListener('click', () => {
         frameHeightSlider.value = 460;
         applyAspectRatio(false);
     } else if (state.theme === 'quote') {
-        state.quoteCircleSize = 136;
-        frameHeightSlider.value = 136;
+        state.quoteCircleSize = 126;
+        frameHeightSlider.value = 126;
     } else {
-        state.frameHeight = state.ratio === '1:1' ? 195 : state.ratio === '4:5' ? 255 : 240;
+        state.frameHeight = state.ratio === '1:1' ? 205 : state.ratio === '4:5' ? 270 : 240;
         frameHeightSlider.value = state.frameHeight;
     }
     syncSlidersFromActiveSlot();
@@ -1575,7 +1647,7 @@ window.addEventListener('touchmove', (e) => {
 window.addEventListener('touchend', endPan);
 
 // ----------------------------
-// Headline Controls & Brand-Matched Word Highlight
+// Headline Controls & Word Highlight
 // ----------------------------
 headline.addEventListener('paste', function (e) {
     const items = e.clipboardData?.items;
@@ -1661,7 +1733,7 @@ function applyHighlight(styleType) {
 }
 
 // ----------------------------
-// Multi-Format Export (PNG, JPG, WebP) & Copy Image
+// Multi-Format Export & Copy Image
 // ----------------------------
 const FORMAT_META = {
     png: { mime: 'image/png', ext: 'png', label: 'PNG', quality: 1 },
@@ -1806,6 +1878,8 @@ resetAllBtn.addEventListener('click', () => {
         applyBrandPresetData(preset);
     }
 
+    state.headlineAlign = THEMES[state.theme].defaultAlign;
+    applyHeadlineAlignUI();
     updatePhotoModeUI();
     updateFooterDate();
     scheduleAutoSave();

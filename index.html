@@ -28,548 +28,1178 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    /* Workspace Preview Stage Background */
+    .studio-grid {
+      background-color: #eef2f6;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* Clean Touch-Friendly Range Sliders */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 9999px;
+      background: #3E7300;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 17px;
+      height: 17px;
+      border-radius: 9999px;
+      background: #3E7300;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    /* ============================================================
+       BASE NEWS CARD STRUCTURE (100% html2canvas-safe)
+       ============================================================ */
+    #card {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
+      overflow: hidden;
+      word-break: break-word;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    #card .header-rule { display: none; }
+    #card .quote-frame-border { display: none; }
+    #card #footerAccentBar { display: none; }
+
+    /* Bengali vertical-centering fix for badges during html2canvas export */
+    #card #newsCategoryBadge,
+    #card #quoteCategoryBadge,
+    #card #fullbleedCategoryBadge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      padding: 2px 10px 6px;
+    }
+
+    /* ============================================================
+       THEME 1: CLASSIC (Standard Brand Portal Card)
+       ============================================================ */
+    #card[data-theme="classic"] {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7FBF2 68%, #ECF5E1 100%);
+      border: 1px solid #CFE2B8;
+      border-top: 4px solid #3E7300;
+    }
+    #card[data-theme="classic"] #logoContainer {
+      position: relative;
+      padding: 14px 18px 8px;
+      background: transparent;
+    }
+    #card[data-theme="classic"] #cardBody {
+      padding: 4px 18px 18px;
+      justify-content: center;
+      gap: 14px;
+    }
+    #card[data-theme="classic"] #imageFrame {
+      border-radius: 10px;
+    }
+    #card[data-theme="classic"] #imageFrame.has-image {
+      border: 1px solid rgba(62, 115, 0, 0.16);
+    }
+    #card[data-theme="classic"] #headline {
+      color: #111827;
+    }
+    #card[data-theme="classic"] #newsCategoryBadge {
+      background: #E52E2E;
+      color: #FFFFFF;
+    }
+    #card[data-theme="classic"] #cardFooter {
+      background: #3E7300;
+      color: #FFFFFF;
+      padding: 9px 16px 13px;
+    }
+    #card[data-theme="classic"] #footerBrand {
+      font-weight: 700;
+    }
+    #card[data-theme="classic"] #footerCta {
+      opacity: 0.92;
+    }
+    #card[data-theme="classic"] #footerAccentBar {
+      display: block;
+      height: 4px;
+      background: #F23838;
+    }
+
+    /* ============================================================
+       THEME 2: EDITORIAL WHITE (Newspaper Front-Page Style)
+       ============================================================ */
+    #card[data-theme="white"] {
+      background: #FFFFFF;
+      border: 1px solid #D8DFE8;
+    }
+    #card[data-theme="white"] #logoContainer {
+      position: relative;
+      padding: 13px 20px 11px;
+      background: #FFFFFF;
+      justify-content: space-between;
+      border-bottom: 2px solid #111827;
+      box-shadow: inset 0 -4px 0 #FFFFFF, inset 0 -5px 0 #CBD5E1;
+    }
+    #card[data-theme="white"] #headerDateSlot {
+      color: #475569;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    #card[data-theme="white"] #cardBody {
+      padding: 0;
+      justify-content: space-between;
+    }
+    #card[data-theme="white"] #textStack {
+      padding: 18px 20px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    #card[data-theme="white"] #headline {
+      color: #0F172A;
+    }
+    #card[data-theme="white"] #imageFrame {
+      border-radius: 0;
+      margin: 0;
+    }
+    #card[data-theme="white"] #imageFrame.has-image {
+      border: none;
+      border-top: 1px solid #E2E8F0;
+    }
+    #card[data-theme="white"] #newsCategoryBadge {
+      background: #111827;
+      color: #FFFFFF;
+    }
+    #card[data-theme="white"] #cardFooter {
+      background: #FFFFFF;
+      color: #334155;
+      padding: 10px 20px;
+      border-top: 1px solid #E2E8F0;
+    }
+    #card[data-theme="white"] #footerBrand {
+      color: #0F172A;
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+    #card[data-theme="white"] #footerCta {
+      color: #3E7300;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.01em;
+    }
+
+    /* ============================================================
+       THEME 3: TV BREAKING (Broadcast News Channel Style)
+       ============================================================ */
+    #card[data-theme="breaking"] {
+      background: linear-gradient(180deg, #9B111E 0%, #7C0A15 62%, #59060E 100%);
+      border: 1px solid #7C0A15;
+    }
+    #card[data-theme="breaking"] #logoContainer {
+      position: relative;
+      padding: 0 14px 0 0;
+      background: #360308;
+      justify-content: space-between;
+      border-bottom: 2px solid #FACC15;
+    }
+    #card[data-theme="breaking"] #logoPill {
+      background: #FFFFFF;
+      padding: 9px 16px;
+      border-right: 4px solid #E52E2E;
+    }
+    /* Fixed vertical centering for TV Breaking date pill */
+    #card[data-theme="breaking"] #headerDateSlot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FEF08A;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 3px 10px 7px;
+      border-radius: 4px;
+    }
+    #card[data-theme="breaking"] #cardBody {
+      padding: 16px 18px 18px;
+      justify-content: center;
+      gap: 15px;
+    }
+    #card[data-theme="breaking"] #imageFrame {
+      border-radius: 3px;
+    }
+    #card[data-theme="breaking"] #imageFrame.has-image {
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+    #card[data-theme="breaking"] #headline {
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    #card[data-theme="breaking"] #newsCategoryBadge {
+      background: #FACC15;
+      color: #111827;
+    }
+    #card[data-theme="breaking"] #cardFooter {
+      background: #140204;
+      color: #FFFFFF;
+      padding: 0;
+      align-items: stretch;
+      gap: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    #card[data-theme="breaking"] #footerBrand {
+      background: #FACC15;
+      color: #111827;
+      font-weight: 700;
+      line-height: 1.15;
+      padding: 7px 14px 10px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    #card[data-theme="breaking"] #footerCta {
+      padding: 7px 14px 10px;
+      color: #F8FAFC;
+      font-weight: 600;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      margin-left: auto;
+    }
+
+    /* ============================================================
+       THEME 4: DARK MAGAZINE (Architectural Two-Tone Slate)
+       ============================================================ */
+    #card[data-theme="midnight"] {
+      background: #0D1117;
+      border: 1px solid #1E293B;
+    }
+    #card[data-theme="midnight"] #logoContainer {
+      position: relative;
+      padding: 0 18px 0 0;
+      background: #161B22;
+      justify-content: space-between;
+      border-bottom: 1px solid #262E3A;
+    }
+    #card[data-theme="midnight"] #logoPill {
+      background: #FFFFFF;
+      padding: 10px 18px;
+      border-bottom-right-radius: 10px;
+    }
+    #card[data-theme="midnight"] #headerDateSlot {
+      color: #94A3B8;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    #card[data-theme="midnight"] #cardBody {
+      padding: 16px 18px 18px;
+      justify-content: center;
+      gap: 16px;
+    }
+    #card[data-theme="midnight"] #imageFrame {
+      border-radius: 10px;
+    }
+    #card[data-theme="midnight"] #imageFrame.has-image {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    #card[data-theme="midnight"] #headline {
+      color: #F8FAFC;
+    }
+    #card[data-theme="midnight"] #headline.text-left {
+      border-left: 4px solid #84CC16;
+      padding-left: 12px;
+    }
+    #card[data-theme="midnight"] #headline.text-right {
+      border-right: 4px solid #84CC16;
+      padding-right: 12px;
+    }
+    #card[data-theme="midnight"] #newsCategoryBadge {
+      background: #E52E2E;
+      color: #FFFFFF;
+    }
+    #card[data-theme="midnight"] #cardFooter {
+      background: #0D1117;
+      color: #94A3B8;
+      padding: 10px 18px;
+      border-top: 1px solid #1E293B;
+    }
+    #card[data-theme="midnight"] #footerBrand {
+      color: #E2E8F0;
+      font-weight: 600;
+    }
+    /* Fixed vertical centering for Dark Magazine CTA pill */
+    #card[data-theme="midnight"] #footerCta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #A3E635;
+      border: 1px solid rgba(163, 230, 53, 0.42);
+      background: rgba(62, 115, 0, 0.22);
+      padding: 2px 12px 7px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    /* ============================================================
+       THEME 5: EXECUTIVE QUOTE (Warm Ivory Editorial Paper)
+       ============================================================ */
+    #card[data-theme="quote"] {
+      background: #FAF8F2;
+      border: 1px solid #E5DFD0;
+    }
+    #card[data-theme="quote"] .quote-frame-border {
+      display: block;
+      position: absolute;
+      inset: 10px;
+      bottom: 48px;
+      border: 1px solid #DFD8C6;
+      pointer-events: none;
+      z-index: 5;
+    }
+    #card[data-theme="quote"] #logoContainer {
+      position: relative;
+      padding: 18px 26px 6px;
+      background: transparent;
+      gap: 12px;
+    }
+    #card[data-theme="quote"] .header-rule {
+      display: block;
+      flex: 1;
+      height: 1px;
+      background: #D5CEBC;
+    }
+    #card[data-theme="quote"] #cardBody {
+      padding: 6px 28px 20px;
+      justify-content: center;
+    }
+    /* Crisp html2canvas-safe double ring around circular portrait */
+    #card[data-theme="quote"] #imageFrame,
+    #card[data-theme="quote"] #imageFrame.has-image {
+      border-radius: 9999px;
+      margin: 2px auto 0;
+      padding: 3px;
+      background: #FAF8F2 !important;
+      border: 2.5px solid #3E7300 !important;
+      box-sizing: border-box;
+      box-shadow: none;
+    }
+    #card[data-theme="quote"] #imageCanvas {
+      border-radius: 9999px;
+    }
+    #card[data-theme="quote"] #quoteCategoryBadge {
+      background: #162A1B;
+      color: #FAF8F2;
+    }
+    /* Tighter, balanced vertical spacing between portrait & quote mark */
+    #card[data-theme="quote"] #quoteDecor {
+      color: #DC2626;
+      font-size: 46px;
+      line-height: 1;
+      margin-top: 10px;
+      margin-bottom: -10px;
+    }
+    #card[data-theme="quote"] #headline {
+      color: #1A241C;
+    }
+    #card[data-theme="quote"] #quoteAuthorWrap {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #DDD6C5;
+    }
+    #card[data-theme="quote"] #quoteAuthorName {
+      color: #2A5200;
+    }
+    #card[data-theme="quote"] #quoteAuthorRole {
+      color: #5C665E;
+    }
+    #card[data-theme="quote"] #cardFooter {
+      background: #162A1B;
+      color: #E8E5DC;
+      padding: 10px 20px;
+    }
+    #card[data-theme="quote"] #footerBrand {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    #card[data-theme="quote"] #footerCta {
+      color: #C7D2C9;
+    }
+
+    /* ============================================================
+       THEME 6: FULL-BLEED COVER (Magazine Poster Style)
+       ============================================================ */
+    #card[data-theme="fullbleed"] {
+      background: #090D08;
+      border: 1px solid #1E293B;
+    }
+    #card[data-theme="fullbleed"] #logoContainer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 16px 0;
+      pointer-events: none;
+    }
+    #card[data-theme="fullbleed"] #logoPill {
+      background: rgba(255, 255, 255, 0.96);
+      padding: 6px 14px;
+      border-radius: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    #card[data-theme="fullbleed"] #cardBody {
+      padding: 88px 20px 18px;
+      justify-content: flex-end;
+    }
+    #card[data-theme="fullbleed"] #imageFrame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      border-radius: 0;
+      z-index: 0;
+      border: none;
+    }
+    #card[data-theme="fullbleed"] #textStack {
+      pointer-events: none;
+    }
+    #card[data-theme="fullbleed"] #headline {
+      color: #FFFFFF;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
+    #card[data-theme="fullbleed"] #fullbleedCategoryBadge {
+      background: #E52E2E;
+      color: #FFFFFF;
+    }
+    #card[data-theme="fullbleed"] #cardFooter {
+      background: #080C07;
+      color: #E2E8F0;
+      padding: 9px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    #card[data-theme="fullbleed"] #footerBrand {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    /* Fixed vertical centering for Full-Bleed green CTA badge */
+    #card[data-theme="fullbleed"] #footerCta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #3E7300;
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.15;
+      padding: 2px 11px 7px;
+      border-radius: 4px;
+    }
+  </style>
 </head>
 
-<body class="font-solaiman bg-slate-100 text-slate-800 min-h-screen m-0">
+<body class="font-solaiman bg-slate-100 text-slate-800 min-h-screen m-0 pb-24 lg:pb-8">
 
-  <!-- Top Navbar -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-[#3E7300] text-white flex items-center justify-center font-bold text-lg shadow-sm border-b-2 border-[#F23838] shrink-0">
+  <!-- Hidden Image Input -->
+  <input type="file" id="imgInput" accept="image/*" hidden>
+
+  <!-- Top Studio Header -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#3E7300] text-white flex items-center justify-center font-bold text-base shadow-xs border-b-2 border-[#F23838] shrink-0">
           প্র
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold leading-tight text-slate-900">নিউজ কার্ড এডিটর</h1>
-          <p class="text-[11px] sm:text-xs text-slate-500">Protibedon Chitro • ব্র্যান্ডেড প্রো এডিটর</p>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold leading-tight text-slate-900 truncate">নিউজ কার্ড এডিটর</h1>
+          <p class="text-[11px] text-slate-500 truncate">Protibedon Chitro</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <span id="autoSaveStatus" class="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#2A4D00] bg-[#F4F9EC] border border-[#CBE2AE] px-2.5 py-1 rounded-full">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <button id="mobilePinBtn" type="button" class="lg:hidden inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 17v4m0-4l-4-4V5a2 2 0 012-2h4a2 2 0 012 2v8l-4 4z"/>
+          </svg>
+          <span>পিন প্রিভিউ</span>
+        </button>
+
+        <span id="autoSaveStatus" class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium text-[#2A4D00] bg-[#F4F9EC] border border-[#CBE2AE] px-2.5 py-1 rounded-full">
           <span class="w-1.5 h-1.5 rounded-full bg-[#3E7300]"></span>
           অটো-সেভ চালু
         </span>
-        <button id="resetAllBtn" type="button" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer">
-          নতুন কার্ড
+
+        <button id="resetAllBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">
+          <span>নতুন কার্ড</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Two-Column Workspace -->
-  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
 
-    <!-- Left Column: Live Card Preview -->
-    <section class="lg:col-span-6 flex flex-col items-center lg:sticky lg:top-20">
-      <div class="w-full flex flex-col items-center">
+    <!-- Left Column: Live Preview Stage -->
+    <section id="previewStageSection" class="lg:col-span-6 flex flex-col items-center lg:sticky lg:top-[70px] transition-all">
+      <div class="w-full studio-grid rounded-2xl border border-slate-200 p-3 sm:p-5 lg:p-6 flex flex-col items-center">
 
-        <!-- News Card Canvas Wrapper -->
-        <div id="card" class="font-solaiman relative w-full max-w-[420px] min-h-[340px] flex flex-col justify-between bg-[linear-gradient(to_bottom,#FFFFFF_0%,#F4F9EC_48%,#E2F0CE_100%)] border border-[#CBE2AE] shadow-[0_12px_32px_rgba(0,0,0,0.14)] box-border break-words overflow-hidden transition-colors duration-200">
+        <!-- Stage Top Info Strip -->
+        <div class="w-full max-w-[420px] flex items-center justify-between gap-2 mb-2.5 text-[11px] text-slate-500">
+          <span class="font-semibold text-slate-600">লাইভ প্রিভিউ</span>
+          <span id="stageMetaBadge" class="px-2 py-0.5 rounded bg-white border border-slate-200 font-medium text-slate-600">
+            ব্র্যান্ড ক্লাসিক • অটো
+          </span>
+        </div>
 
-          <!-- Top Header Bar: Logo Masthead -->
-          <div id="logoContainer" class="w-full px-4 py-2.5 flex items-center justify-center shrink-0 transition-all z-30">
-            <div id="logoPill" class="inline-flex items-center justify-center transition-all">
+        <!-- Multi-Architecture News Card Canvas -->
+        <div id="card" data-theme="classic" class="font-solaiman">
+
+          <!-- Quote Card Subtle Editorial Paper Inset Border -->
+          <div class="quote-frame-border"></div>
+
+          <!-- Top Header / Masthead Bar -->
+          <div id="logoContainer" class="w-full flex items-center justify-center shrink-0 z-30">
+            <span class="header-rule"></span>
+            <div id="logoPill" class="inline-flex items-center justify-center shrink-0">
               <img src="assets/logo.png" id="watermark" alt="প্রতিবেদন চিত্র লোগো" onerror="this.classList.add('hidden')" class="w-[145px] h-auto object-contain pointer-events-none select-none">
             </div>
+            <span class="header-rule"></span>
+            <div id="headerDateSlot" class="hidden shrink-0"></div>
           </div>
 
           <!-- Card Center Content -->
-          <div id="cardBody" class="relative flex-1 flex flex-col justify-center px-[16px] sm:px-[20px] pt-2.5 pb-3">
+          <div id="cardBody" class="relative flex-1 flex flex-col z-20">
 
             <!-- Quote Mode Category Badge -->
             <div id="quoteBadgeWrap" class="hidden justify-center mb-2 relative z-20">
-              <span id="quoteCategoryBadge" contenteditable="true" class="inline-block px-3 py-0.5 rounded-full bg-[#F23838] text-white text-[11px] font-bold tracking-wide outline-none shadow-sm">মতামত</span>
+              <span id="quoteCategoryBadge" contenteditable="true" class="inline-block rounded text-[11px] font-bold tracking-wide outline-none">মতামত</span>
             </div>
 
             <!-- Image Frame -->
-            <input type="file" id="imgInput" accept="image/*" hidden>
-            <div id="imageFrame" class="relative w-full h-[240px] my-[4px] rounded-[12px] overflow-hidden bg-[#f0f0f0] border border-dashed border-[#bbb] cursor-pointer select-none transition-all">
+            <div id="imageFrame" class="relative w-full h-[240px] overflow-hidden bg-[#f0f0f0] border border-dashed border-[#bbb] cursor-pointer select-none">
 
-              <!-- Crisp Canvas for Single or Dual Photos (with filters & divider baked in) -->
+              <!-- Crisp Canvas for Single or Dual Photos -->
               <canvas id="imageCanvas" class="w-full h-full block hidden"></canvas>
 
-              <!-- News Mode Category Badge Overlay -->
+              <!-- News Mode Category Badge -->
               <div id="newsBadgeWrap" class="hidden absolute top-2.5 left-2.5 z-20">
-                <span id="newsCategoryBadge" contenteditable="true" class="inline-block px-2.5 py-0.5 rounded bg-[#E52E2E] text-white text-[12px] font-bold shadow outline-none">ব্রেকিং নিউজ</span>
+                <span id="newsCategoryBadge" contenteditable="true" class="inline-block rounded-[4px] text-[11px] font-bold tracking-wide shadow-sm outline-none">ব্রেকিং নিউজ</span>
               </div>
 
               <!-- Photo Credit Overlay -->
               <div id="photoCreditWrap" class="hidden absolute bottom-2 left-2 z-20 max-w-[85%]">
-                <span id="photoCreditText" contenteditable="true" class="inline-block px-2 py-0.5 rounded bg-black/65 text-white text-[10px] leading-tight outline-none">ছবি: সংগৃহীত</span>
+                <span id="photoCreditText" contenteditable="true" class="inline-block px-2 py-0.5 rounded-[3px] bg-black/75 text-white text-[10px] leading-tight outline-none">ছবি: সংগৃহীত</span>
               </div>
 
               <!-- Dual Mode: Editable Left & Right Comparison Labels -->
               <div id="dualLabelsWrap" class="hidden absolute inset-x-0 bottom-2 z-20 grid grid-cols-2 pointer-events-none">
                 <div class="flex justify-center px-1.5">
-                  <span id="dualLabelLeft" contenteditable="true" class="pointer-events-auto inline-block px-2.5 py-0.5 rounded bg-[#19290C]/85 text-white text-[11px] font-bold shadow outline-none">আগে</span>
+                  <span id="dualLabelLeft" contenteditable="true" class="pointer-events-auto inline-block px-2.5 py-0.5 rounded-[4px] bg-black/80 text-white text-[11px] font-bold outline-none">আগে</span>
                 </div>
                 <div class="flex justify-center px-1.5">
-                  <span id="dualLabelRight" contenteditable="true" class="pointer-events-auto inline-block px-2.5 py-0.5 rounded bg-[#E52E2E] text-white text-[11px] font-bold shadow outline-none">পরে</span>
+                  <span id="dualLabelRight" contenteditable="true" class="pointer-events-auto inline-block px-2.5 py-0.5 rounded-[4px] bg-[#E52E2E] text-white text-[11px] font-bold outline-none">পরে</span>
                 </div>
               </div>
 
               <!-- Dual Mode: Center VS Badge -->
               <div id="vsBadgeWrap" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
-                <span id="vsBadgeText" contenteditable="true" class="flex items-center justify-center w-9 h-9 rounded-full bg-[#E52E2E] text-white border-2 border-white font-bold text-[12px] shadow-md outline-none">VS</span>
+                <span id="vsBadgeText" contenteditable="true" class="flex items-center justify-center w-8 h-8 rounded-full bg-[#E52E2E] text-white border-2 border-white font-bold text-[11px] shadow-sm outline-none">VS</span>
               </div>
 
               <!-- Single Mode Empty Placeholder -->
               <div id="imagePlaceholder" data-html2canvas-ignore="true" class="absolute inset-0 flex flex-col items-center justify-center text-slate-500 p-3 text-center pointer-events-none">
-                <svg class="w-8 h-8 mb-1.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <svg class="w-7 h-7 mb-1.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
                 </svg>
                 <span class="text-xs sm:text-sm font-bold text-slate-600">ছবি আপলোড বা ড্র্যাগ করুন</span>
                 <span class="text-[11px] text-slate-400 mt-0.5">Ctrl+V দিয়েও পেস্ট করা যাবে</span>
               </div>
 
-              <!-- Dual Mode Interactive Slot Placeholders (ignored during export) -->
+              <!-- Dual Mode Interactive Slot Placeholders -->
               <div id="dualPlaceholders" data-html2canvas-ignore="true" class="hidden absolute inset-0 grid grid-cols-2 pointer-events-none z-10">
                 <div id="dualEmptyLeft" class="flex flex-col items-center justify-center text-slate-500 p-2 text-center bg-slate-100/90 border-r-2 border-dashed border-slate-300">
-                  <span class="text-xs font-bold text-slate-600">+ বাম ছবি</span>
+                  <span class="text-xs font-bold text-slate-700">+ বাম ছবি</span>
                   <span class="text-[10px] text-slate-400 mt-0.5">ক্লিক বা ড্র্যাগ করুন</span>
                 </div>
                 <div id="dualEmptyRight" class="flex flex-col items-center justify-center text-slate-500 p-2 text-center bg-slate-100/90">
-                  <span class="text-xs font-bold text-slate-600">+ ডান ছবি</span>
+                  <span class="text-xs font-bold text-slate-700">+ ডান ছবি</span>
                   <span class="text-[10px] text-slate-400 mt-0.5">ক্লিক বা ড্র্যাগ করুন</span>
                 </div>
               </div>
 
-              <!-- Dual Mode Active Half Indicator (ignored during export) -->
+              <!-- Dual Mode Active Half Indicator -->
               <div id="dualActiveIndicator" data-html2canvas-ignore="true" class="hidden absolute top-0 bottom-0 left-0 w-1/2 ring-2 ring-inset ring-[#3E7300] pointer-events-none z-10 transition-all"></div>
 
               <!-- Drag Hint -->
-              <div id="dragHint" data-html2canvas-ignore="true" class="hidden absolute top-2 right-2 bg-black/60 text-white text-[10px] px-2 py-0.5 rounded-md pointer-events-none z-10">
+              <div id="dragHint" data-html2canvas-ignore="true" class="hidden absolute top-2 right-2 bg-black/65 text-white text-[10px] px-2 py-0.5 rounded pointer-events-none z-10">
                 ড্র্যাগ করে সরান
               </div>
             </div>
 
-            <!-- Full-Bleed Cinematic Dark Gradient Overlay (Full-Bleed Mode Only) -->
-            <div id="fullbleedGradient" class="hidden absolute inset-0 z-10 pointer-events-none bg-[linear-gradient(to_top,rgba(10,18,5,0.96)_0%,rgba(13,23,7,0.84)_36%,rgba(0,0,0,0.28)_64%,rgba(0,0,0,0.06)_100%)]"></div>
+            <!-- Full-Bleed Multi-Stop Dark Bottom Vignette -->
+            <div id="fullbleedGradient" class="hidden absolute inset-0 z-10 pointer-events-none bg-[linear-gradient(to_top,rgba(8,12,7,0.97)_0%,rgba(8,12,7,0.75)_34%,rgba(0,0,0,0.14)_64%,rgba(0,0,0,0)_100%)]"></div>
 
             <!-- Text Stack Wrapper -->
             <div id="textStack" class="relative z-20 w-full">
 
-              <!-- Full-Bleed Top Brand Accent & Category Badge -->
-              <div id="fullbleedHeaderWrap" class="hidden flex-col items-center mb-1.5 pointer-events-none">
-                <span id="fullbleedCategoryBadge" contenteditable="true" class="hidden pointer-events-auto inline-block px-3 py-0.5 mb-2 rounded bg-[#F23838] text-white text-[12px] font-bold tracking-wide shadow outline-none">ব্রেকিং নিউজ</span>
-                <div class="flex items-center gap-1">
-                  <span class="w-9 h-[3.5px] rounded-full bg-[#F23838]"></span>
-                  <span class="w-9 h-[3.5px] rounded-full bg-[#3E7300]"></span>
-                </div>
+              <!-- Full-Bleed Accent & Category Badge -->
+              <div id="fullbleedHeaderWrap" class="hidden flex-col items-center mb-2 pointer-events-none">
+                <span id="fullbleedCategoryBadge" contenteditable="true" class="hidden pointer-events-auto inline-block mb-2 rounded-[4px] text-[11px] font-bold tracking-wide outline-none">ব্রেকিং নিউজ</span>
+                <span class="w-11 h-[3px] rounded-full bg-[#F23838]"></span>
               </div>
 
-              <!-- Decorative Quote Icon (Quote Card Mode Only) -->
-              <div id="quoteDecor" class="hidden text-center text-[#F23838] text-5xl leading-[0.6] font-serif mt-3 mb-1 select-none">“</div>
+              <!-- Quote Mark (Quote Theme Only) -->
+              <div id="quoteDecor" class="hidden text-center font-serif select-none">“</div>
 
               <!-- Headline / Quote Text -->
-              <div id="headline" class="headline pointer-events-auto w-full mt-2 text-[22px] font-bold text-center min-h-[54px] leading-[1.4] whitespace-pre-wrap break-words border-0 outline-none bg-transparent text-[#111827] h-auto empty:before:content-[attr(data-placeholder)] empty:before:text-[#9ca3af]" contenteditable="true" data-placeholder="এখানে শিরোনাম লিখুন"></div>
+              <div id="headline" class="headline pointer-events-auto w-full text-[22px] font-bold text-center min-h-[48px] leading-[1.4] whitespace-pre-wrap break-words border-0 outline-none bg-transparent h-auto empty:before:content-[attr(data-placeholder)] empty:before:text-[#9ca3af]" contenteditable="true" data-placeholder="এখানে শিরোনাম লিখুন"></div>
 
-              <!-- Speaker Attribution (Quote Card Mode Only) -->
-              <div id="quoteAuthorWrap" class="hidden pointer-events-auto mt-3 pt-2.5 border-t border-[#F23838]/35 text-center">
-                <div id="quoteAuthorName" contenteditable="true" class="text-[16px] font-bold text-[#A3E635] outline-none">বক্তার নাম লিখুন</div>
-                <div id="quoteAuthorRole" contenteditable="true" class="text-[12px] text-slate-300 outline-none mt-0.5">পদবি বা পরিচয়</div>
+              <!-- Speaker Attribution (Quote Theme Only) -->
+              <div id="quoteAuthorWrap" class="hidden pointer-events-auto text-center">
+                <div id="quoteAuthorName" contenteditable="true" class="text-[15px] font-bold outline-none">বক্তার নাম লিখুন</div>
+                <div id="quoteAuthorRole" contenteditable="true" class="text-[12px] outline-none mt-0.5">পদবি বা পরিচয়</div>
               </div>
 
             </div>
 
           </div>
 
-          <!-- Clean News Card Footer (Brand-Matched Colors Only) -->
-          <div id="cardFooter" class="footer relative z-20 w-full shrink-0 bg-[#3E7300] text-white text-[12px] pt-[8px] pb-[14px] px-[12px] flex justify-between items-center box-border">
-            <span id="footerBrand" contenteditable="true" class="outline-none font-medium">© Protibedon Chitro</span>
-            
-            <span id="footerCta" contenteditable="true" class="outline-none font-medium">বিস্তারিত কমেন্টে</span>
-
-            <span id="footerDate" contenteditable="true" class="whitespace-pre-wrap break-words outline-none font-medium"></span>
-            <!-- Bottom Accent Bar -->
-            <div id="footerAccentBar" class="absolute bottom-0 left-0 h-[6px] w-full bg-[#F23838]"></div>
+          <!-- Theme-Specific Footer -->
+          <div id="cardFooter" class="footer relative z-30 w-full shrink-0 text-[11.5px] flex justify-between items-center gap-2 box-border">
+            <span id="footerBrand" contenteditable="true" class="outline-none">© Protibedon Chitro</span>
+            <span id="footerCta" contenteditable="true" class="outline-none">বিস্তারিত কমেন্টে</span>
+            <div id="footerDateSlot" class="shrink-0">
+              <span id="footerDate" contenteditable="true" class="whitespace-pre-wrap break-words outline-none"></span>
+            </div>
+            <div id="footerAccentBar" class="absolute bottom-0 left-0 w-full"></div>
           </div>
 
         </div>
 
-        <p class="text-xs text-slate-500 mt-3 text-center">
-          ফুল-ব্লিড ও ডুয়াল মোডে ছবির ওপর সরাসরি ক্লিক/ড্র্যাগ করে ফ্রেমিং ঠিক করা যাবে।
+        <p class="text-[11px] text-slate-500 mt-3 text-center max-w-[420px]">
+          কার্ডের শিরোনাম, ব্যাজ, তারিখ ও ফুটারে সরাসরি ক্লিক করে এডিট এবং ছবি ড্র্যাগ করে পজিশন ঠিক করা যাবে।
         </p>
       </div>
     </section>
 
-    <!-- Right Column: Control Panel -->
-    <section class="lg:col-span-6 space-y-4 w-full">
+    <!-- Right Column: Tabbed Studio Control Panel -->
+    <section class="lg:col-span-6 w-full flex flex-col gap-4">
 
-      <!-- Card 1: Theme, Aspect Ratio & Font -->
-      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-        <h2 class="text-base font-bold text-slate-900">১. টেমপ্লেট, সাইজ ও ফন্ট</h2>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
 
-        <!-- Brand-Matched 5 Theme Selector -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-2">ব্র্যান্ড থিম বেছে নিন</label>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="themeButtons">
-            <button type="button" data-theme="classic" class="theme-btn px-2 py-2 rounded-lg border-2 border-[#3E7300] bg-[#F4F9EC] text-[#2A4D00] text-xs font-bold flex flex-col items-center gap-1 cursor-pointer transition-all">
-              <span class="w-5 h-5 rounded-full bg-gradient-to-b from-[#FFFFFF] via-[#E2F0CE] to-[#3E7300] border border-[#3E7300]/40"></span>
-              ব্র্যান্ড ক্লাসিক
+        <!-- Studio Tab Bar -->
+        <div class="bg-slate-50 border-b border-slate-200 px-2 pt-2">
+          <div class="grid grid-cols-4 gap-1" id="studioTabs" role="tablist">
+            <button type="button" data-tab="design" class="studio-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2 rounded-t-xl text-[11px] sm:text-xs font-bold bg-white text-[#3E7300] border-t border-x border-slate-200 -mb-px cursor-pointer transition-all">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+              </svg>
+              <span>ডিজাইন</span>
             </button>
-            <button type="button" data-theme="breaking" class="theme-btn px-2 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold flex flex-col items-center gap-1 cursor-pointer transition-all">
-              <span class="w-5 h-5 rounded-full bg-gradient-to-b from-[#F23838] to-[#450A0A] border border-red-900"></span>
-              ব্রেকিং লাল
+
+            <button type="button" data-tab="photo" class="studio-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2 rounded-t-xl text-[11px] sm:text-xs font-bold text-slate-500 hover:text-slate-800 border-t border-x border-transparent cursor-pointer transition-all">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 19.5h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z"/>
+              </svg>
+              <span>ছবি ও কালার</span>
             </button>
-            <button type="button" data-theme="white" class="theme-btn px-2 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold flex flex-col items-center gap-1 cursor-pointer transition-all">
-              <span class="w-5 h-5 rounded-full bg-white border-2 border-[#19290C]"></span>
-              ক্লিন হোয়াইট
+
+            <button type="button" data-tab="text" class="studio-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2 rounded-t-xl text-[11px] sm:text-xs font-bold text-slate-500 hover:text-slate-800 border-t border-x border-transparent cursor-pointer transition-all">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10m-10 6h16"/>
+              </svg>
+              <span>টেক্সট ও ব্যাজ</span>
             </button>
-            <button type="button" data-theme="quote" class="theme-btn px-2 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold flex flex-col items-center gap-1 cursor-pointer transition-all">
-              <span class="w-5 h-5 rounded-full bg-gradient-to-b from-[#1B2E10] to-[#0D1707] border-2 border-[#F23838]"></span>
-              কোট কার্ড
-            </button>
-            <button type="button" data-theme="fullbleed" class="theme-btn col-span-2 sm:col-span-1 px-2 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold flex flex-col items-center gap-1 cursor-pointer transition-all">
-              <span class="w-5 h-5 rounded-full bg-gradient-to-b from-slate-300 via-slate-700 to-[#0D1707] border-2 border-[#3E7300] relative overflow-hidden"></span>
-              ফুল-ব্লিড ফটো
+
+            <button type="button" data-tab="brand" class="studio-tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2 rounded-t-xl text-[11px] sm:text-xs font-bold text-slate-500 hover:text-slate-800 border-t border-x border-transparent cursor-pointer transition-all">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/>
+              </svg>
+              <span>ব্র্যান্ড</span>
             </button>
           </div>
         </div>
 
-        <!-- Aspect Ratio & Font Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">কার্ড সাইজ (Ratio)</label>
-            <div class="grid grid-cols-3 gap-1.5" id="ratioButtons">
-              <button type="button" data-ratio="auto" class="ratio-btn py-1.5 px-2 text-xs font-bold rounded-lg border border-[#3E7300] bg-[#3E7300] text-white cursor-pointer transition-colors">
-                অটো
-              </button>
-              <button type="button" data-ratio="1:1" class="ratio-btn py-1.5 px-2 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer transition-colors">
-                1:1 স্কয়ার
-              </button>
-              <button type="button" data-ratio="4:5" class="ratio-btn py-1.5 px-2 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer transition-colors">
-                4:5 পোর্ট্রেট
-              </button>
-            </div>
-          </div>
+        <!-- Tab Panels Body -->
+        <div class="p-4 sm:p-5">
 
-          <div>
-            <label for="fontSelect" class="block text-xs font-semibold text-slate-600 mb-1.5">বাংলা ফন্ট</label>
-            <select id="fontSelect" class="w-full py-1.5 px-2.5 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#3E7300] cursor-pointer">
-              <option value="font-solaiman">SolaimanLipi (ক্লাসিক)</option>
-              <option value="font-hind">Hind Siliguri (মডার্ন)</option>
-              <option value="font-notoserif">Noto Serif Bengali (এডিটোরিয়াল)</option>
-              <option value="font-tiro">Tiro Bangla (বই/মতামত)</option>
-            </select>
-          </div>
-        </div>
-      </div>
+          <!-- TAB 1: DESIGN -->
+          <div data-panel="design" class="studio-tab-panel space-y-5">
 
-      <!-- Card 2: Photo Mode (Single / Dual), Upload, Framing & Adjustments -->
-      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-slate-900">২. ছবি, ফ্রেমিং ও কালার অ্যাডজাস্টমেন্ট</h2>
-          <button id="resetImageTransformBtn" type="button" class="text-xs text-[#3E7300] hover:text-[#2A4D00] font-semibold cursor-pointer shrink-0">
-            রিসেট
-          </button>
-        </div>
-
-        <!-- Single vs Dual Photo Mode Switcher -->
-        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl" id="photoModeButtons">
-          <button type="button" data-mode="single" class="photo-mode-btn py-2 px-3 rounded-lg text-xs font-bold bg-white text-[#3E7300] shadow-sm cursor-pointer transition-all">
-            একক ছবি (Single)
-          </button>
-          <button type="button" data-mode="dual" class="photo-mode-btn py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-all">
-            পাশাপাশি ২ ছবি (Dual)
-          </button>
-        </div>
-
-        <!-- Dual Photo Slot Selector & Comparison Options -->
-        <div id="dualModePanel" class="hidden space-y-3 p-3 rounded-xl bg-[#F4F9EC] border border-[#CBE2AE]">
-          <div class="flex items-center gap-2">
-            <button type="button" data-slot="0" class="slot-tab-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-[#3E7300] text-white shadow-sm cursor-pointer transition-colors">
-              বাম ছবি (১)
-            </button>
-            <button type="button" data-slot="1" class="slot-tab-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
-              ডান ছবি (২)
-            </button>
-            <button id="swapSlotsBtn" type="button" title="বাম ও ডান ছবি অদলবদল করুন" class="py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer transition-colors shrink-0">
-              ⇄ অদলবদল
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-[#CBE2AE]/70">
-            <label class="flex items-center justify-between text-xs font-semibold text-slate-700 cursor-pointer bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
-              <span>তুলনা লেবেল (আগে/পরে)</span>
-              <input id="toggleDualLabels" type="checkbox" class="w-4 h-4 accent-[#3E7300] cursor-pointer">
-            </label>
-            <label class="flex items-center justify-between text-xs font-semibold text-slate-700 cursor-pointer bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
-              <span>মাঝে VS ব্যাজ দেখান</span>
-              <input id="toggleVsBadge" type="checkbox" class="w-4 h-4 accent-[#3E7300] cursor-pointer">
-            </label>
-          </div>
-
-          <div id="dualLabelsOptions" class="hidden space-y-2">
-            <div class="grid grid-cols-2 gap-2">
-              <input id="dualLabelLeftInput" type="text" value="আগে" placeholder="বাম লেবেল" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3E7300]">
-              <input id="dualLabelRightInput" type="text" value="পরে" placeholder="ডান লেবেল" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3E7300]">
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="setDualLabelPreset('আগে', 'পরে')" class="px-2 py-0.5 text-[11px] rounded bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">আগে / পরে</button>
-              <button type="button" onclick="setDualLabelPreset('আসল', 'নকল')" class="px-2 py-0.5 text-[11px] rounded bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">আসল / নকল</button>
-              <button type="button" onclick="setDualLabelPreset('ফাইল ছবি', 'বর্তমান')" class="px-2 py-0.5 text-[11px] rounded bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">ফাইল ছবি / বর্তমান</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Upload / Dropzone Bar -->
-        <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-[#3E7300] rounded-lg p-3 text-center cursor-pointer transition-colors bg-slate-50">
-          <div class="flex flex-wrap items-center justify-center gap-2">
-            <button id="uploadBtn" type="button" class="px-3.5 py-1.5 bg-[#3E7300] hover:bg-[#315A00] text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer">
-              ছবি নির্বাচন করুন
-            </button>
-            <button id="removeImgBtn" type="button" class="hidden px-3 py-1.5 bg-red-50 hover:bg-red-100 text-[#E52E2E] border border-red-200 text-sm rounded-lg transition-colors cursor-pointer">
-              ছবি মুছুন
-            </button>
-          </div>
-          <p id="dropZoneHint" class="text-xs text-slate-500 mt-1.5">ড্র্যাগ করে ছাড়ুন অথবা <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px]">Ctrl+V</kbd> দিয়ে পেস্ট করুন</p>
-        </div>
-
-        <!-- Framing & Filter Controls (Applies to Active Slot) -->
-        <div id="imageControls" class="space-y-4 opacity-50 pointer-events-none transition-opacity">
-          <div class="space-y-3">
+            <!-- 6 Distinct Themes Selector -->
             <div>
-              <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                <span>জুম (Zoom) <span id="activeSlotTag" class="hidden text-[#3E7300]">• বাম ছবি</span></span>
-                <span id="zoomVal">100%</span>
+              <label class="block text-xs font-bold text-slate-800 mb-2.5">থিম ও লেআউট বেছে নিন</label>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="themeButtons">
+
+                <button type="button" data-theme="classic" class="theme-btn px-3 py-2.5 rounded-xl border-2 border-[#3E7300] bg-[#F4F9EC] text-[#2A4D00] text-left flex items-center gap-2.5 cursor-pointer transition-all">
+                  <span class="w-5 h-5 rounded-full shrink-0 bg-gradient-to-b from-[#FFFFFF] to-[#3E7300] border border-[#3E7300]/50"></span>
+                  <div class="min-w-0">
+                    <span class="block text-xs font-bold leading-tight truncate">ব্র্যান্ড ক্লাসিক</span>
+                    <span class="block text-[10px] opacity-70 truncate">পোর্টাল স্ট্যান্ডার্ড</span>
+                  </div>
+                </button>
+
+                <button type="button" data-theme="white" class="theme-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2.5 cursor-pointer transition-all">
+                  <span class="w-5 h-5 rounded-full shrink-0 bg-white border-2 border-slate-900"></span>
+                  <div class="min-w-0">
+                    <span class="block text-xs font-bold leading-tight truncate">পত্রিকা এডিটোরিয়াল</span>
+                    <span class="block text-[10px] opacity-70 truncate">শিরোনাম ওপরে</span>
+                  </div>
+                </button>
+
+                <button type="button" data-theme="breaking" class="theme-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2.5 cursor-pointer transition-all">
+                  <span class="w-5 h-5 rounded-full shrink-0 bg-[#9B111E] border-2 border-[#FACC15]"></span>
+                  <div class="min-w-0">
+                    <span class="block text-xs font-bold leading-tight truncate">টিভি ব্রেকিং</span>
+                    <span class="block text-[10px] opacity-70 truncate">ব্রডকাস্ট টিকার</span>
+                  </div>
+                </button>
+
+                <button type="button" data-theme="midnight" class="theme-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2.5 cursor-pointer transition-all">
+                  <span class="w-5 h-5 rounded-full shrink-0 bg-[#0D1117] border-2 border-[#84CC16]"></span>
+                  <div class="min-w-0">
+                    <span class="block text-xs font-bold leading-tight truncate">ডার্ক ম্যাগাজিন</span>
+                    <span class="block text-[10px] opacity-70 truncate">মডার্ন স্লেট</span>
+                  </div>
+                </button>
+
+                <button type="button" data-theme="quote" class="theme-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2.5 cursor-pointer transition-all">
+                  <span class="w-5 h-5 rounded-full shrink-0 bg-[#FAF8F2] border-2 border-[#162A1B]"></span>
+                  <div class="min-w-0">
+                    <span class="block text-xs font-bold leading-tight truncate">কোট কার্ড</span>
+                    <span class="block text-[10px] opacity-70 truncate">আইভরি উক্তি</span>
+                  </div>
+                </button>
+
+                <button type="button" data-theme="fullbleed" class="theme-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2.5 cursor-pointer transition-all">
+                  <span class="w-5 h-5 rounded-full shrink-0 bg-gradient-to-b from-slate-300 to-slate-900 border border-slate-700"></span>
+                  <div class="min-w-0">
+                    <span class="block text-xs font-bold leading-tight truncate">ফুল-ব্লিড কভার</span>
+                    <span class="block text-[10px] opacity-70 truncate">পোস্টার স্টাইল</span>
+                  </div>
+                </button>
+
               </div>
-              <input id="zoomSlider" type="range" min="100" max="250" value="100" class="w-full accent-[#3E7300] cursor-pointer">
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Aspect Ratio & Font -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
               <div>
-                <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                  <span>ডানে-বামে (X)</span>
-                  <span id="posXVal">0%</span>
+                <label class="block text-xs font-bold text-slate-800 mb-2">কার্ডের সাইজ (Ratio)</label>
+                <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl" id="ratioButtons">
+                  <button type="button" data-ratio="auto" class="ratio-btn py-2 px-2 text-xs font-bold rounded-lg bg-[#3E7300] text-white shadow-xs cursor-pointer transition-all">
+                    অটো
+                  </button>
+                  <button type="button" data-ratio="1:1" class="ratio-btn py-2 px-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer transition-all">
+                    1:1 স্কয়ার
+                  </button>
+                  <button type="button" data-ratio="4:5" class="ratio-btn py-2 px-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer transition-all">
+                    4:5 পোর্ট্রেট
+                  </button>
                 </div>
-                <input id="posXSlider" type="range" min="-100" max="100" value="0" class="w-full accent-[#3E7300] cursor-pointer">
               </div>
 
               <div>
-                <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                  <span>উপরে-নিচে (Y)</span>
-                  <span id="posYVal">0%</span>
-                </div>
-                <input id="posYSlider" type="range" min="-100" max="100" value="0" class="w-full accent-[#3E7300] cursor-pointer">
+                <label for="fontSelect" class="block text-xs font-bold text-slate-800 mb-2">বাংলা ফন্ট</label>
+                <select id="fontSelect" class="w-full py-2.5 px-3 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#3E7300] cursor-pointer transition-colors">
+                  <option value="font-solaiman">SolaimanLipi (ক্লাসিক সংবাদ)</option>
+                  <option value="font-hind">Hind Siliguri (মডার্ন ডিজিটাল)</option>
+                  <option value="font-notoserif">Noto Serif Bengali (এডিটোরিয়াল)</option>
+                  <option value="font-tiro">Tiro Bangla (মতামত / কোট)</option>
+                </select>
               </div>
             </div>
 
-            <div>
-              <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                <span id="frameHeightLabel">ফ্রেমের উচ্চতা</span>
-                <span id="frameHeightVal">240px</span>
+            <!-- Quick jump to Photo tab -->
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
+              <div>
+                <p class="text-xs font-bold text-slate-800">ছবি আপলোড বা এডিট করতে চান?</p>
+                <p class="text-[11px] text-slate-500">একক ছবি, পাশাপাশি ২ ছবি ও কালার অ্যাডজাস্টমেন্ট।</p>
               </div>
-              <input id="frameHeightSlider" type="range" min="160" max="350" value="240" class="w-full accent-[#3E7300] cursor-pointer">
+              <button type="button" onclick="switchStudioTab('photo')" class="shrink-0 px-3 py-1.5 rounded-lg bg-[#3E7300] hover:bg-[#315A00] text-white text-xs font-bold cursor-pointer transition-colors">
+                ছবি ট্যাব →
+              </button>
             </div>
           </div>
 
-          <!-- Color Adjustments -->
-          <div class="pt-3 border-t border-slate-100 space-y-3">
+          <!-- TAB 2: PHOTO & COLOR ADJUSTMENTS -->
+          <div data-panel="photo" class="studio-tab-panel hidden space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800">ছবির মোড ও আপলোড</span>
+              <button id="resetImageTransformBtn" type="button" class="text-xs text-[#3E7300] hover:text-[#2A4D00] font-bold cursor-pointer">
+                পজিশন রিসেট
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl" id="photoModeButtons">
+              <button type="button" data-mode="single" class="photo-mode-btn py-2 px-3 rounded-lg text-xs font-bold bg-white text-[#3E7300] shadow-xs cursor-pointer transition-all">
+                একক ছবি (Single)
+              </button>
+              <button type="button" data-mode="dual" class="photo-mode-btn py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-all">
+                পাশাপাশি ২ ছবি (Dual)
+              </button>
+            </div>
+
+            <!-- Dual Photo Slot Controls -->
+            <div id="dualModePanel" class="hidden space-y-3 p-3.5 rounded-xl bg-[#F4F9EC] border border-[#CBE2AE]">
+              <div class="flex items-center gap-2">
+                <button type="button" data-slot="0" class="slot-tab-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-[#3E7300] text-white shadow-xs cursor-pointer transition-colors">
+                  বাম ছবি (১)
+                </button>
+                <button type="button" data-slot="1" class="slot-tab-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                  ডান ছবি (২)
+                </button>
+                <button id="swapSlotsBtn" type="button" title="বাম ও ডান ছবি অদলবদল করুন" class="py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer transition-colors shrink-0">
+                  ⇄ অদলবদল
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[#CBE2AE]/70">
+                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-200">
+                  <span class="text-xs font-semibold text-slate-700">তুলনা লেবেল</span>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input id="toggleDualLabels" type="checkbox" class="sr-only peer">
+                    <div class="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:bg-[#3E7300] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+                  </label>
+                </div>
+
+                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-200">
+                  <span class="text-xs font-semibold text-slate-700">মাঝে VS ব্যাজ</span>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input id="toggleVsBadge" type="checkbox" class="sr-only peer">
+                    <div class="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:bg-[#3E7300] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+                  </label>
+                </div>
+              </div>
+
+              <div id="dualLabelsOptions" class="hidden space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="dualLabelLeftInput" type="text" value="আগে" placeholder="বাম লেবেল" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3E7300]">
+                  <input id="dualLabelRightInput" type="text" value="পরে" placeholder="ডান লেবেল" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3E7300]">
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="setDualLabelPreset('আগে', 'পরে')" class="px-2.5 py-1 text-[11px] font-medium rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">আগে / পরে</button>
+                  <button type="button" onclick="setDualLabelPreset('আসল', 'নকল')" class="px-2.5 py-1 text-[11px] font-medium rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">আসল / নকল</button>
+                  <button type="button" onclick="setDualLabelPreset('ফাইল ছবি', 'বর্তমান')" class="px-2.5 py-1 text-[11px] font-medium rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">ফাইল ছবি / বর্তমান</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Upload / Dropzone Bar -->
+            <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-[#3E7300] rounded-xl p-3.5 text-center cursor-pointer transition-colors bg-slate-50">
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <button id="uploadBtn" type="button" class="px-4 py-2 bg-[#3E7300] hover:bg-[#315A00] text-white text-xs sm:text-sm font-bold rounded-lg transition-colors cursor-pointer">
+                  ছবি নির্বাচন করুন
+                </button>
+                <button id="removeImgBtn" type="button" class="hidden px-3.5 py-2 bg-red-50 hover:bg-red-100 text-[#E52E2E] border border-red-200 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer">
+                  ছবি মুছুন
+                </button>
+              </div>
+              <p id="dropZoneHint" class="text-[11px] text-slate-500 mt-2">ড্র্যাগ করে ছাড়ুন অথবা <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-sans">Ctrl+V</kbd> দিয়ে পেস্ট করুন</p>
+            </div>
+
+            <!-- Framing & Color Sliders -->
+            <div id="imageControls" class="space-y-4 opacity-50 pointer-events-none transition-opacity">
+              <div class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                    <span>জুম (Zoom) <span id="activeSlotTag" class="hidden text-[#3E7300]">• বাম ছবি</span></span>
+                    <span id="zoomVal" class="font-bold text-[#3E7300]">100%</span>
+                  </div>
+                  <input id="zoomSlider" type="range" min="100" max="250" value="100" class="studio-slider w-full">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                      <span>ডানে-বামে (X)</span>
+                      <span id="posXVal" class="text-slate-500">0%</span>
+                    </div>
+                    <input id="posXSlider" type="range" min="-100" max="100" value="0" class="studio-slider w-full">
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                      <span>উপরে-নিচে (Y)</span>
+                      <span id="posYVal" class="text-slate-500">0%</span>
+                    </div>
+                    <input id="posYSlider" type="range" min="-100" max="100" value="0" class="studio-slider w-full">
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                    <span id="frameHeightLabel">ফ্রেমের উচ্চতা</span>
+                    <span id="frameHeightVal" class="text-slate-500">240px</span>
+                  </div>
+                  <input id="frameHeightSlider" type="range" min="160" max="350" value="240" class="studio-slider w-full">
+                </div>
+              </div>
+
+              <!-- Color Adjustments -->
+              <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">কালার ও লাইট</span>
+                  <button id="resetFiltersBtn" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-[#3E7300] underline cursor-pointer">
+                    ফিল্টার রিসেট
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1.5">
+                      <span>ব্রাইটনেস</span>
+                      <span id="brightnessVal">100%</span>
+                    </div>
+                    <input id="brightnessSlider" type="range" min="60" max="150" value="100" class="studio-slider w-full">
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1.5">
+                      <span>কনট্রাস্ট</span>
+                      <span id="contrastVal">100%</span>
+                    </div>
+                    <input id="contrastSlider" type="range" min="60" max="150" value="100" class="studio-slider w-full">
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1.5">
+                      <span>স্যাচুরেশন</span>
+                      <span id="saturationVal">100%</span>
+                    </div>
+                    <input id="saturationSlider" type="range" min="0" max="180" value="100" class="studio-slider w-full">
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+                  <span class="text-xs font-semibold text-slate-700">ছবির নিচে বাড়তি ডার্ক শেড (Vignette)</span>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input id="toggleShade" type="checkbox" class="sr-only peer">
+                    <div class="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:bg-[#3E7300] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: TEXT, HIGHLIGHT, BADGE & CREDIT -->
+          <div data-panel="text" class="studio-tab-panel hidden space-y-5">
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">শিরোনাম ও অ্যালাইনমেন্ট</span>
+                <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg" id="headlineAlignButtons">
+                  <button type="button" data-align="text-left" class="headline-align-btn px-2.5 py-1 text-[11px] font-bold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer transition-colors">বামে</button>
+                  <button type="button" data-align="text-center" class="headline-align-btn px-2.5 py-1 text-[11px] font-bold rounded-md bg-white text-[#3E7300] shadow-xs cursor-pointer transition-colors">মাঝে</button>
+                  <button type="button" data-align="text-right" class="headline-align-btn px-2.5 py-1 text-[11px] font-bold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer transition-colors">ডানে</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                    <span>ফন্ট সাইজ</span>
+                    <span id="fontSizeVal" class="font-bold text-[#3E7300]">22px</span>
+                  </div>
+                  <input id="fontSizeSlider" type="range" min="16" max="38" value="22" class="studio-slider w-full">
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                    <span>লাইন স্পেসিং</span>
+                    <span id="lineHeightVal" class="font-bold text-[#3E7300]">1.4</span>
+                  </div>
+                  <input id="lineHeightSlider" type="range" min="1.1" max="1.8" step="0.05" value="1.4" class="studio-slider w-full">
+                </div>
+              </div>
+            </div>
+
+            <!-- Word Highlight -->
+            <div class="pt-4 border-t border-slate-100">
+              <p class="text-xs font-bold text-slate-800 mb-1">ওয়ার্ড হাইলাইট</p>
+              <p class="text-[11px] text-slate-500 mb-2.5">কার্ডের শিরোনাম থেকে যেকোনো শব্দ সিলেক্ট করে কালার দিন:</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onmousedown="event.preventDefault()" onclick="applyHighlight('red-text')" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-red-200 bg-red-50 text-[#E52E2E] hover:bg-red-100 cursor-pointer transition-colors">
+                  ব্র্যান্ড লাল
+                </button>
+                <button type="button" onmousedown="event.preventDefault()" onclick="applyHighlight('green-text')" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-[#CBE2AE] bg-[#F4F9EC] text-[#3E7300] hover:bg-[#E2F0CE] cursor-pointer transition-colors">
+                  ব্র্যান্ড সবুজ
+                </button>
+                <button type="button" onmousedown="event.preventDefault()" onclick="applyHighlight('yellow-text')" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800 text-[#fde047] hover:bg-slate-900 cursor-pointer transition-colors">
+                  হলুদ লেখা
+                </button>
+                <button type="button" onmousedown="event.preventDefault()" onclick="applyHighlight('yellow-bg')" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-amber-300 bg-[#fde047] text-black hover:brightness-95 cursor-pointer transition-colors">
+                  হলুদ হাইলাইট
+                </button>
+                <button type="button" onmousedown="event.preventDefault()" onclick="applyHighlight('red-bg')" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-[#E52E2E] bg-[#E52E2E] text-white hover:brightness-110 cursor-pointer transition-colors">
+                  লাল ব্যাজ
+                </button>
+                <button type="button" onmousedown="event.preventDefault()" onclick="applyHighlight('clear')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer transition-colors">
+                  স্বাভাবিক
+                </button>
+              </div>
+            </div>
+
+            <!-- Category Badge -->
+            <div class="pt-4 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold text-slate-800 block">ক্যাটাগরি ব্যাজ</span>
+                  <span class="text-[11px] text-slate-500">যেমন: ব্রেকিং নিউজ, জাতীয়, খেলা</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input id="toggleBadge" type="checkbox" class="sr-only peer">
+                  <div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:bg-[#3E7300] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                </label>
+              </div>
+
+              <div id="badgeOptions" class="hidden space-y-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <input id="badgeInput" type="text" value="ব্রেকিং নিউজ" placeholder="ব্যাজের লেখা লিখুন..." class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3E7300]">
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="setBadgePreset('ব্রেকিং নিউজ')" class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-red-50 text-[#E52E2E] border border-red-200 hover:bg-red-100 cursor-pointer">ব্রেকিং নিউজ</button>
+                  <button type="button" onclick="setBadgePreset('জাতীয়')" class="px-2.5 py-1 text-[11px] font-medium rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">জাতীয়</button>
+                  <button type="button" onclick="setBadgePreset('খেলা')" class="px-2.5 py-1 text-[11px] font-medium rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">খেলা</button>
+                  <button type="button" onclick="setBadgePreset('আন্তর্জাতিক')" class="px-2.5 py-1 text-[11px] font-medium rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">আন্তর্জাতিক</button>
+                  <button type="button" onclick="setBadgePreset('সারাদেশ')" class="px-2.5 py-1 text-[11px] font-medium rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">সারাদেশ</button>
+                  <button type="button" onclick="setBadgePreset('মতামত')" class="px-2.5 py-1 text-[11px] font-medium rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">মতামত</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Photo Credit -->
+            <div class="pt-4 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold text-slate-800 block">ফটো ক্রেডিট</span>
+                  <span class="text-[11px] text-slate-500">ছবির কোণায় সৌজন্য বা ফটোগ্রাফারের নাম</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input id="toggleCredit" type="checkbox" class="sr-only peer">
+                  <div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:bg-[#3E7300] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                </label>
+              </div>
+
+              <div id="creditOptions" class="hidden pt-1">
+                <input id="creditInput" type="text" value="ছবি: সংগৃহীত" placeholder="যেমন: ছবি: প্রতিবেদন চিত্র" class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3E7300]">
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: BRAND, LOGO & PRESETS -->
+          <div data-panel="brand" class="studio-tab-panel hidden space-y-4">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-700">কালার ও লাইট অ্যাডজাস্টমেন্ট</span>
-              <button id="resetFiltersBtn" type="button" class="text-[11px] text-slate-500 hover:text-[#3E7300] underline cursor-pointer">
-                ফিল্টার রিসেট
+              <div>
+                <span class="text-xs font-bold text-slate-800 block">লোগো ও ব্র্যান্ডিং</span>
+                <span class="text-[11px] text-slate-500">কাস্টম লোগো ও পজিশন কন্ট্রোল করুন</span>
+              </div>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <span class="text-xs font-semibold text-slate-600">লোগো</span>
+                <div class="relative inline-flex items-center">
+                  <input id="toggleLogo" type="checkbox" checked class="sr-only peer">
+                  <div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:bg-[#3E7300] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                </div>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <input type="file" id="logoInput" accept="image/*" hidden>
+              <button id="uploadLogoBtn" type="button" class="px-3.5 py-2 text-xs font-bold rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer transition-colors">
+                কাস্টম লোগো আপলোড
               </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                  <span>ব্রাইটনেস</span>
-                  <span id="brightnessVal">100%</span>
-                </div>
-                <input id="brightnessSlider" type="range" min="60" max="150" value="100" class="w-full accent-[#3E7300] cursor-pointer">
-              </div>
-
-              <div>
-                <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                  <span>কনট্রাস্ট</span>
-                  <span id="contrastVal">100%</span>
-                </div>
-                <input id="contrastSlider" type="range" min="60" max="150" value="100" class="w-full accent-[#3E7300] cursor-pointer">
-              </div>
-
-              <div>
-                <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                  <span>স্যাচুরেশন</span>
-                  <span id="saturationVal">100%</span>
-                </div>
-                <input id="saturationSlider" type="range" min="0" max="180" value="100" class="w-full accent-[#3E7300] cursor-pointer">
+              <div class="flex items-center gap-1 ml-auto bg-white p-1 rounded-lg border border-slate-200" id="logoAlignButtons">
+                <button type="button" data-align="justify-start" class="logo-align-btn px-2.5 py-1 text-[11px] font-bold rounded text-slate-600 hover:bg-slate-100 cursor-pointer">বামে</button>
+                <button type="button" data-align="justify-center" class="logo-align-btn px-2.5 py-1 text-[11px] font-bold rounded bg-[#3E7300] text-white cursor-pointer">মাঝে</button>
+                <button type="button" data-align="justify-end" class="logo-align-btn px-2.5 py-1 text-[11px] font-bold rounded text-slate-600 hover:bg-slate-100 cursor-pointer">ডানে</button>
               </div>
             </div>
 
-            <label class="flex items-center justify-between pt-1 cursor-pointer">
-              <span class="text-xs font-semibold text-slate-600">ছবির নিচে বাড়তি ডার্ক শেড (Vignette)</span>
-              <input id="toggleShade" type="checkbox" class="w-4 h-4 accent-[#3E7300] cursor-pointer">
-            </label>
-          </div>
-        </div>
-      </div>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+              <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                <span>লোগোর সাইজ</span>
+                <span id="logoSizeVal" class="font-bold text-[#3E7300]">145px</span>
+              </div>
+              <input id="logoSizeSlider" type="range" min="80" max="220" value="145" class="studio-slider w-full">
+            </div>
 
-      <!-- Card 3: Category Badge & Photo Credit -->
-      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-        <h2 class="text-base font-bold text-slate-900">৩. ক্যাটাগরি ব্যাজ ও ফটো ক্রেডিট</h2>
-
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <label for="toggleBadge" class="text-xs font-bold text-slate-700 cursor-pointer">ক্যাটাগরি ব্যাজ দেখান</label>
-            <input id="toggleBadge" type="checkbox" class="w-4 h-4 accent-[#3E7300] cursor-pointer">
-          </div>
-
-          <div id="badgeOptions" class="hidden space-y-2 pt-1">
-            <input id="badgeInput" type="text" value="ব্রেকিং নিউজ" placeholder="ব্যাজের লেখা লিখুন..." class="w-full px-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3E7300]">
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="setBadgePreset('ব্রেকিং নিউজ')" class="px-2 py-1 text-[11px] rounded bg-red-50 text-[#E52E2E] border border-red-200 hover:bg-red-100 cursor-pointer">ব্রেকিং নিউজ</button>
-              <button type="button" onclick="setBadgePreset('জাতীয়')" class="px-2 py-1 text-[11px] rounded bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">জাতীয়</button>
-              <button type="button" onclick="setBadgePreset('খেলা')" class="px-2 py-1 text-[11px] rounded bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">খেলা</button>
-              <button type="button" onclick="setBadgePreset('আন্তর্জাতিক')" class="px-2 py-1 text-[11px] rounded bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">আন্তর্জাতিক</button>
-              <button type="button" onclick="setBadgePreset('সারাদেশ')" class="px-2 py-1 text-[11px] rounded bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">সারাদেশ</button>
-              <button type="button" onclick="setBadgePreset('মতামত')" class="px-2 py-1 text-[11px] rounded bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">মতামত</button>
+            <div class="p-3.5 rounded-xl bg-[#F4F9EC] border border-[#CBE2AE] flex flex-wrap items-center justify-between gap-2.5">
+              <div>
+                <p class="text-xs font-bold text-[#19290C]">ব্র্যান্ড প্রিসেট</p>
+                <span id="presetStatusText" class="text-[11px] text-slate-600">ডিফল্ট ব্র্যান্ড সেটিংস চলছে</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="saveBrandPresetBtn" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-[#19290C] hover:bg-slate-800 text-white cursor-pointer transition-colors">
+                  প্রিসেট সেভ করুন
+                </button>
+                <button id="clearBrandPresetBtn" type="button" class="hidden px-3 py-1.5 text-xs font-semibold rounded-lg border border-red-200 bg-white text-[#E52E2E] hover:bg-red-50 cursor-pointer transition-colors">
+                  মুছুন
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="pt-3 border-t border-slate-100 space-y-2">
-          <div class="flex items-center justify-between">
-            <label for="toggleCredit" class="text-xs font-bold text-slate-700 cursor-pointer">ফটো ক্রেডিট দেখান</label>
-            <input id="toggleCredit" type="checkbox" class="w-4 h-4 accent-[#3E7300] cursor-pointer">
-          </div>
-
-          <div id="creditOptions" class="hidden pt-1">
-            <input id="creditInput" type="text" value="ছবি: সংগৃহীত" placeholder="যেমন: ছবি: প্রতিবেদন চিত্র" class="w-full px-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#3E7300]">
-          </div>
         </div>
       </div>
 
-      <!-- Card 4: Headline & Word Highlight -->
-      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
-        <h2 class="text-base font-bold text-slate-900 mb-3">৪. শিরোনাম ও ওয়ার্ড হাইলাইট</h2>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-          <div>
-            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-              <span>ফন্ট সাইজ</span>
-              <span id="fontSizeVal">22px</span>
-            </div>
-            <input id="fontSizeSlider" type="range" min="16" max="38" value="22" class="w-full accent-[#3E7300] cursor-pointer">
-          </div>
-
-          <div>
-            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-              <span>লাইন স্পেসিং</span>
-              <span id="lineHeightVal">1.4</span>
-            </div>
-            <input id="lineHeightSlider" type="range" min="1.1" max="1.8" step="0.05" value="1.4" class="w-full accent-[#3E7300] cursor-pointer">
+      <!-- Export Dock -->
+      <div class="fixed bottom-0 inset-x-0 z-30 lg:static bg-white/95 backdrop-blur-md lg:bg-white border-t border-slate-200 lg:border lg:rounded-2xl p-3 sm:p-4 shadow-[0_-6px_20px_rgba(15,23,42,0.06)] lg:shadow-xs space-y-2.5">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-bold text-slate-900">এক্সপোর্ট ও শেয়ার</span>
+          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5" id="formatButtons">
+            <button type="button" data-format="png" class="format-btn px-2.5 py-1 text-[11px] font-bold rounded-md bg-[#3E7300] text-white cursor-pointer transition-colors">PNG</button>
+            <button type="button" data-format="jpeg" class="format-btn px-2.5 py-1 text-[11px] font-bold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer transition-colors">JPG</button>
+            <button type="button" data-format="webp" class="format-btn px-2.5 py-1 text-[11px] font-bold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer transition-colors">WebP</button>
           </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-100">
-          <p class="text-xs text-slate-500 mb-2">শিরোনামের শব্দ সিলেক্ট করে ব্র্যান্ড কালারে হাইলাইট করুন:</p>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onmousedown="event.preventDefault()" onclick="applyHighlight('red-text')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-red-200 bg-red-50 text-[#E52E2E] hover:bg-red-100 cursor-pointer">
-              ব্র্যান্ড লাল
-            </button>
-            <button type="button" onmousedown="event.preventDefault()" onclick="applyHighlight('green-text')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-[#CBE2AE] bg-[#F4F9EC] text-[#3E7300] hover:bg-[#E2F0CE] cursor-pointer">
-              ব্র্যান্ড সবুজ
-            </button>
-            <button type="button" onmousedown="event.preventDefault()" onclick="applyHighlight('yellow-text')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-amber-300 bg-slate-800 text-[#fde047] hover:bg-slate-900 cursor-pointer">
-              হলুদ লেখা
-            </button>
-            <button type="button" onmousedown="event.preventDefault()" onclick="applyHighlight('yellow-bg')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-amber-300 bg-[#fde047] text-black hover:brightness-95 cursor-pointer">
-              হলুদ হাইলাইট
-            </button>
-            <button type="button" onmousedown="event.preventDefault()" onclick="applyHighlight('red-bg')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-[#E52E2E] bg-[#E52E2E] text-white hover:brightness-110 cursor-pointer">
-              লাল ব্যাজ
-            </button>
-            <button type="button" onmousedown="event.preventDefault()" onclick="applyHighlight('clear')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer">
-              স্বাভাবিক
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 5: Brand Preset, Custom Logo & Footer -->
-      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold text-slate-900">৫. ব্র্যান্ড প্রিসেট ও লোগো</h2>
-          <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer">
-            <input id="toggleLogo" type="checkbox" checked class="w-4 h-4 accent-[#3E7300] cursor-pointer">
-            লোগো দেখান
-          </label>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <input type="file" id="logoInput" accept="image/*" hidden>
-          <button id="uploadLogoBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 cursor-pointer">
-            কাস্টম লোগো আপলোড
-          </button>
-          <div class="flex items-center gap-1 ml-auto" id="logoAlignButtons">
-            <button type="button" data-align="justify-start" class="logo-align-btn px-2 py-1 text-[11px] rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 cursor-pointer">বামে</button>
-            <button type="button" data-align="justify-center" class="logo-align-btn px-2 py-1 text-[11px] rounded border border-[#3E7300] bg-[#3E7300] text-white cursor-pointer">মাঝে</button>
-            <button type="button" data-align="justify-end" class="logo-align-btn px-2 py-1 text-[11px] rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 cursor-pointer">ডানে</button>
-          </div>
-        </div>
-
-        <div>
-          <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-            <span>লোগোর সাইজ</span>
-            <span id="logoSizeVal">145px</span>
-          </div>
-          <input id="logoSizeSlider" type="range" min="80" max="220" value="145" class="w-full accent-[#3E7300] cursor-pointer">
-        </div>
-
-        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <span id="presetStatusText" class="text-[11px] text-slate-500">ডিফল্ট ব্র্যান্ড সেটিংস চলছে</span>
-          <div class="flex items-center gap-1.5">
-            <button id="saveBrandPresetBtn" type="button" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-[#19290C] hover:bg-slate-800 text-white cursor-pointer transition-colors">
-              প্রিসেট সেভ করুন
-            </button>
-            <button id="clearBrandPresetBtn" type="button" class="hidden px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-red-200 bg-red-50 text-[#E52E2E] hover:bg-red-100 cursor-pointer transition-colors">
-              মুছুন
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 6: Multi-Format Export & One-Click Copy -->
-      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold text-slate-900">৬. এক্সপোর্ট ও শেয়ার</h2>
-          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5" id="formatButtons">
-            <button type="button" data-format="png" class="format-btn px-2.5 py-1 text-xs font-bold rounded-md bg-[#3E7300] text-white cursor-pointer transition-colors">PNG</button>
-            <button type="button" data-format="jpeg" class="format-btn px-2.5 py-1 text-xs font-bold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer transition-colors">JPG</button>
-            <button type="button" data-format="webp" class="format-btn px-2.5 py-1 text-xs font-bold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer transition-colors">WebP</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button id="downloadBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-[#3E7300] hover:bg-[#315A00] active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
-            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 gap-2.5">
+          <button id="downloadBtn" type="button" class="w-full py-2.5 sm:py-3 px-3 sm:px-4 rounded-xl bg-[#3E7300] hover:bg-[#315A00] active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
             </svg>
             <span id="downloadBtnText">PNG ডাউনলোড</span>
           </button>
 
-          <button id="copyImageBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-[#19290C] hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
-            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button id="copyImageBtn" type="button" class="w-full py-2.5 sm:py-3 px-3 sm:px-4 rounded-xl bg-[#19290C] hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/>
             </svg>
             <span id="copyBtnText">ক্লিপবোর্ডে কপি</span>
           </button>
         </div>
-
-        <p class="text-[11px] text-slate-400 text-center">
-          PNG সর্বোচ্চ মানের জন্য, JPG/WebP কম ফাইল সাইজের জন্য। কপি করে সরাসরি ফেসবুক বা হোয়াটসঅ্যাপে Ctrl+V দিন।
-        </p>
       </div>
 
     </section>
   </main>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#19290C] text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+  <div id="toast" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 bg-[#19290C] text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap"></div>
 
   <script src="script.js"></script>
 </body>
