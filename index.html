@@ -100,10 +100,20 @@
       flex: 0 0 auto;
     }
 
-    /* Compact sleek footer baseline across all themes */
+    /* Ultra-slim, centered footer baseline across all themes */
     #card #cardFooter {
-      font-size: 10.5px;
-      line-height: 1.2;
+      font-size: 10px;
+      line-height: 1;
+      align-items: center;
+    }
+
+    #card #footerBrand:not(.hidden),
+    #card #footerCta:not(.hidden),
+    #card #footerDateSlot:not(.hidden),
+    #card #footerDate:not(.hidden) {
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
     }
 
     #card .header-rule { display: none; }
@@ -111,14 +121,14 @@
     #card #footerAccentBar { display: none; }
 
     /* Clean symmetric badges (Export offset handled via html2canvas onclone) */
-    #card #newsCategoryBadge,
-    #card #quoteCategoryBadge,
-    #card #fullbleedCategoryBadge {
+    #card #newsCategoryBadge:not(.hidden),
+    #card #quoteCategoryBadge:not(.hidden),
+    #card #fullbleedCategoryBadge:not(.hidden) {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      line-height: 1.2;
-      padding: 4px 10px;
+      line-height: 1.15;
+      padding: 3px 10px;
     }
 
     /* ============================================================
@@ -155,22 +165,261 @@
     #card[data-theme="classic"] #cardFooter {
       background: #3E7300;
       color: #FFFFFF;
-      padding: 5px 14px 8px;
+      height: 22px;
+      padding: 0 13px 2.5px;
     }
     #card[data-theme="classic"] #footerBrand {
       font-weight: 700;
+      padding-bottom: 1px;
     }
-    #card[data-theme="classic"] #footerCta {
-      opacity: 0.92;
+    #card[data-theme="classic"] #footerCta,
+    #card[data-theme="classic"] #footerDate {
+      opacity: 0.94;
+      padding-bottom: 1.5px;
     }
     #card[data-theme="classic"] #footerAccentBar {
       display: block;
-      height: 3px;
+      height: 2.5px;
       background: #F23838;
     }
 
     /* ============================================================
-       THEME 2: EDITORIAL WHITE (Newspaper Front-Page Style)
+       THEME 2: PORTAL RED (Bridge-Logo Crimson Style)
+       ============================================================ */
+    #card[data-theme="portal-red"] {
+      background: #6B0606;
+      border: 1px solid #8A0E0E;
+    }
+    #card[data-theme="portal-red"] #cardRibbonDate:not(.hidden) {
+      display: inline-flex;
+      align-items: center;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 40;
+      background: linear-gradient(112deg, #D91414 0%, #D91414 84%, transparent 84.6%);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 24px 5px 10px;
+      line-height: 1;
+    }
+    #card[data-theme="portal-red"] #cardBody {
+      padding: 0;
+      gap: 0;
+    }
+    #card[data-theme="portal-red"] #imageFrame {
+      border-radius: 0;
+      margin: 0;
+      border: none;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.9);
+    }
+    #card[data-theme="portal-red"] #logoContainer {
+      position: relative;
+      z-index: 35;
+      padding: 0 16px;
+      margin-top: -17px;
+      margin-bottom: -17px;
+      pointer-events: none;
+    }
+    #card[data-theme="portal-red"] #logoPill {
+      background: #FFFFFF;
+      padding: 4px 11px;
+      border-radius: 4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+      border-bottom: 2px solid #E52E2E;
+    }
+    #card[data-theme="portal-red"] #watermark {
+      max-width: 135px;
+    }
+    #card[data-theme="portal-red"] #textStack {
+      background: linear-gradient(180deg, #A30C0C 0%, #750707 100%);
+      padding: 25px 18px 13px;
+    }
+    #card[data-theme="portal-red"] #headline {
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
+    }
+    #card[data-theme="portal-red"] #newsCategoryBadge {
+      background: #FACC15;
+      color: #111827;
+    }
+    #card[data-theme="portal-red"] #cardFooter {
+      background: #6B0606;
+      color: #FFFFFF;
+      height: 24px;
+      padding: 0 0 2px 13px;
+    }
+    #card[data-theme="portal-red"] #footerCta {
+      order: 1;
+      color: #FECACA;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding-bottom: 1px;
+    }
+    #card[data-theme="portal-red"] #footerCta::before {
+      content: "› ";
+      color: #FACC15;
+      font-weight: 700;
+      margin-right: 2px;
+    }
+    #card[data-theme="portal-red"] #footerBrand {
+      order: 2;
+      background: #FFFFFF;
+      color: #7F1D1D;
+      font-weight: 700;
+      font-size: 9.5px;
+      padding: 0 11px 1px 13px;
+      height: 18px;
+      border-radius: 9999px 0 0 9999px;
+      box-shadow: -2px 0 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* ============================================================
+       THEME 3: PORTAL GREEN (Protibedon Branded Bridge-Logo Style)
+       ============================================================ */
+    #card[data-theme="portal-green"] {
+      background: #132600;
+      border: 1px solid #2B5200;
+    }
+    #card[data-theme="portal-green"] #cardRibbonDate:not(.hidden) {
+      display: inline-flex;
+      align-items: center;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 40;
+      background: linear-gradient(112deg, #3E7300 0%, #3E7300 84%, transparent 84.6%);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 24px 5px 10px;
+      line-height: 1;
+    }
+    #card[data-theme="portal-green"] #cardBody {
+      padding: 0;
+      gap: 0;
+    }
+    #card[data-theme="portal-green"] #imageFrame {
+      border-radius: 0;
+      margin: 0;
+      border: none;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.9);
+    }
+    #card[data-theme="portal-green"] #logoContainer {
+      position: relative;
+      z-index: 35;
+      padding: 0 16px;
+      margin-top: -17px;
+      margin-bottom: -17px;
+      pointer-events: none;
+    }
+    #card[data-theme="portal-green"] #logoPill {
+      background: #FFFFFF;
+      padding: 4px 11px;
+      border-radius: 4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+      border-bottom: 2px solid #F23838;
+    }
+    #card[data-theme="portal-green"] #watermark {
+      max-width: 135px;
+    }
+    #card[data-theme="portal-green"] #textStack {
+      background: linear-gradient(180deg, #2A5200 0%, #173000 100%);
+      padding: 25px 18px 13px;
+    }
+    #card[data-theme="portal-green"] #headline {
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+    #card[data-theme="portal-green"] #newsCategoryBadge {
+      background: #E52E2E;
+      color: #FFFFFF;
+    }
+    #card[data-theme="portal-green"] #cardFooter {
+      background: #132600;
+      color: #FFFFFF;
+      height: 24px;
+      padding: 0 0 2px 13px;
+    }
+    #card[data-theme="portal-green"] #footerCta {
+      order: 1;
+      color: #D9F99D;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding-bottom: 1px;
+    }
+    #card[data-theme="portal-green"] #footerCta::before {
+      content: "› ";
+      color: #F23838;
+      font-weight: 700;
+      margin-right: 2px;
+    }
+    #card[data-theme="portal-green"] #footerBrand {
+      order: 2;
+      background: #FFFFFF;
+      color: #1F3F00;
+      font-weight: 700;
+      font-size: 9.5px;
+      padding: 0 11px 1px 13px;
+      height: 18px;
+      border-radius: 9999px 0 0 9999px;
+      box-shadow: -2px 0 6px rgba(0, 0, 0, 0.18);
+    }
+
+    /* ============================================================
+       THEME 4: SAGE FEATURE (Mint-Sage Editorial Opinion / Feature)
+       ============================================================ */
+    #card[data-theme="sage-feature"] {
+      background: #DCE8E0;
+      border: 1px solid #C2D6C8;
+    }
+    #card[data-theme="sage-feature"] #logoContainer {
+      position: relative;
+      padding: 10px 16px 6px;
+      background: transparent;
+    }
+    #card[data-theme="sage-feature"] #cardBody {
+      padding: 2px 16px 12px;
+      gap: 10px;
+    }
+    #card[data-theme="sage-feature"] #imageFrame {
+      border-radius: 2px;
+    }
+    #card[data-theme="sage-feature"] #imageFrame.has-image {
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    #card[data-theme="sage-feature"] #headline {
+      color: #0F172A;
+    }
+    #card[data-theme="sage-feature"] #newsCategoryBadge {
+      background: #B91C1C;
+      color: #FFFFFF;
+    }
+    #card[data-theme="sage-feature"] #cardFooter {
+      background: #0B7A4B;
+      color: #FFFFFF;
+      height: 22px;
+      padding: 0 14px 2.5px;
+    }
+    #card[data-theme="sage-feature"] #footerBrand {
+      font-weight: 700;
+      padding-bottom: 1px;
+    }
+    #card[data-theme="sage-feature"] #footerCta,
+    #card[data-theme="sage-feature"] #footerDate {
+      opacity: 0.95;
+      padding-bottom: 1.5px;
+    }
+    #card[data-theme="sage-feature"] #footerAccentBar {
+      display: block;
+      height: 2.5px;
+      background: #DC2626;
+    }
+
+    /* ============================================================
+       THEME 5: EDITORIAL WHITE (Newspaper Front-Page Style)
        ============================================================ */
     #card[data-theme="white"] {
       background: #FFFFFF;
@@ -215,23 +464,23 @@
     #card[data-theme="white"] #cardFooter {
       background: #FFFFFF;
       color: #334155;
-      padding: 6px 16px;
+      height: 21px;
+      padding: 0 15px;
       border-top: 1px solid #E2E8F0;
     }
     #card[data-theme="white"] #footerBrand {
       color: #0F172A;
       font-weight: 700;
-      font-size: 10.5px;
+      padding-bottom: 1px;
     }
     #card[data-theme="white"] #footerCta {
       color: #3E7300;
       font-weight: 700;
-      font-size: 10.5px;
-      letter-spacing: 0.01em;
+      padding-bottom: 1.5px;
     }
 
     /* ============================================================
-       THEME 3: TV BREAKING (Broadcast News Channel Style)
+       THEME 6: TV BREAKING (Broadcast News Channel Style)
        ============================================================ */
     #card[data-theme="breaking"] {
       background: linear-gradient(180deg, #9B111E 0%, #7C0A15 62%, #59060E 100%);
@@ -249,16 +498,16 @@
       padding: 6px 12px;
       border-right: 4px solid #E52E2E;
     }
-    #card[data-theme="breaking"] #headerDateSlot {
+    #card[data-theme="breaking"] #headerDateSlot:not(.hidden) {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       color: #FEF08A;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.1;
       background: rgba(255, 255, 255, 0.12);
-      padding: 4px 10px;
+      padding: 3px 9px 4px;
       border-radius: 4px;
     }
     #card[data-theme="breaking"] #cardBody {
@@ -283,6 +532,7 @@
     #card[data-theme="breaking"] #cardFooter {
       background: #140204;
       color: #FFFFFF;
+      height: 22px;
       padding: 0;
       align-items: stretch;
       gap: 0;
@@ -292,24 +542,20 @@
       background: #FACC15;
       color: #111827;
       font-weight: 700;
-      line-height: 1.2;
-      padding: 6px 12px;
-      display: flex;
-      align-items: center;
+      height: 100%;
+      padding: 0 11px 1px;
       flex-shrink: 0;
     }
     #card[data-theme="breaking"] #footerCta {
-      padding: 6px 12px;
+      height: 100%;
+      padding: 0 11px 1.5px;
       color: #F8FAFC;
       font-weight: 600;
-      line-height: 1.2;
-      display: flex;
-      align-items: center;
       margin-left: auto;
     }
 
     /* ============================================================
-       THEME 4: DARK MAGAZINE (Architectural Two-Tone Slate)
+       THEME 7: DARK MAGAZINE (Architectural Two-Tone Slate)
        ============================================================ */
     #card[data-theme="midnight"] {
       background: #0D1117;
@@ -360,29 +606,28 @@
     #card[data-theme="midnight"] #cardFooter {
       background: #0D1117;
       color: #94A3B8;
-      padding: 4px 14px;
+      height: 22px;
+      padding: 0 14px;
       border-top: 1px solid #1E293B;
     }
     #card[data-theme="midnight"] #footerBrand {
       color: #E2E8F0;
       font-weight: 600;
+      padding-bottom: 1px;
     }
     #card[data-theme="midnight"] #footerCta {
-      display: inline-flex;
-      align-items: center;
       justify-content: center;
       color: #A3E635;
       border: 1px solid rgba(163, 230, 53, 0.42);
       background: rgba(62, 115, 0, 0.22);
-      padding: 3px 10px;
+      padding: 1px 9px 2.5px;
       border-radius: 9999px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
-      line-height: 1.15;
     }
 
     /* ============================================================
-       THEME 5: EXECUTIVE QUOTE (Warm Ivory Editorial Paper)
+       THEME 8: EXECUTIVE QUOTE (Warm Ivory Editorial Paper)
        ============================================================ */
     #card[data-theme="quote"] {
       background: #FAF8F2;
@@ -392,7 +637,7 @@
       display: block;
       position: absolute;
       inset: 10px;
-      bottom: 35px;
+      bottom: 29px;
       border: 1px solid #DFD8C6;
       pointer-events: none;
       z-index: 5;
@@ -459,18 +704,22 @@
     #card[data-theme="quote"] #cardFooter {
       background: #162A1B;
       color: #E8E5DC;
-      padding: 6px 16px;
+      height: 21px;
+      padding: 0 15px;
     }
     #card[data-theme="quote"] #footerBrand {
       color: #FFFFFF;
       font-weight: 700;
+      padding-bottom: 1px;
     }
-    #card[data-theme="quote"] #footerCta {
+    #card[data-theme="quote"] #footerCta,
+    #card[data-theme="quote"] #footerDate {
       color: #C7D2C9;
+      padding-bottom: 1.5px;
     }
 
     /* ============================================================
-       THEME 6: FULL-BLEED COVER (Magazine Poster Style)
+       THEME 9: FULL-BLEED COVER (Magazine Poster Style)
        ============================================================ */
     #card[data-theme="fullbleed"] {
       background: #090D08;
@@ -520,29 +769,31 @@
     #card[data-theme="fullbleed"] #cardFooter {
       background: #080C07;
       color: #E2E8F0;
-      padding: 4px 14px;
+      height: 22px;
+      padding: 0 14px;
       border-top: 1px solid rgba(255, 255, 255, 0.18);
     }
     #card[data-theme="fullbleed"] #footerBrand {
       color: #FFFFFF;
       font-weight: 700;
+      padding-bottom: 1px;
     }
     #card[data-theme="fullbleed"] #footerCta {
-      display: inline-flex;
-      align-items: center;
       justify-content: center;
       background: #3E7300;
       color: #FFFFFF;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
-      line-height: 1.15;
-      padding: 3px 10px;
-      border-radius: 4px;
+      padding: 1.5px 9px 2.5px;
+      border-radius: 3px;
+    }
+    #card[data-theme="fullbleed"] #footerDate {
+      padding-bottom: 1.5px;
     }
   </style>
 </head>
 
-<body class="font-solaiman bg-slate-100 text-slate-800 min-h-screen m-0 pb-24 lg:pb-8">
+<body class="font-solaiman bg-slate-100 text-slate-800 min-h-screen flex flex-col m-0 pb-28 lg:pb-0">
 
   <!-- Hidden Image Input -->
   <input type="file" id="imgInput" accept="image/*" hidden>
@@ -581,7 +832,7 @@
   </header>
 
   <!-- Main Two-Column Workspace -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
 
     <!-- Left Column: Live Preview Stage -->
     <section id="previewStageSection" class="lg:col-span-6 flex flex-col items-center lg:sticky lg:top-[70px] transition-all">
@@ -598,10 +849,13 @@
         <!-- Locked-Size Multi-Architecture News Card Canvas -->
         <div id="card" data-theme="classic" class="font-solaiman">
 
+          <!-- Slanted Top-Left Date Ribbon (Portal Red & Portal Green Themes) -->
+          <div id="cardRibbonDate" class="hidden"></div>
+
           <!-- Quote Card Subtle Editorial Paper Inset Border -->
           <div class="quote-frame-border"></div>
 
-          <!-- Top Header / Masthead Bar -->
+          <!-- Top / Bridge Logo Masthead -->
           <div id="logoContainer" class="w-full flex items-center justify-center shrink-0 z-30">
             <span class="header-rule"></span>
             <div id="logoPill" class="inline-flex items-center justify-center shrink-0">
@@ -708,7 +962,7 @@
 
           </div>
 
-          <!-- Theme-Specific Compact Footer -->
+          <!-- Theme-Specific Ultra-Slim Footer -->
           <div id="cardFooter" class="footer relative z-30 w-full shrink-0 flex justify-between items-center gap-2 box-border">
             <span id="footerBrand" contenteditable="true" class="outline-none">© Protibedon Chitro</span>
             <span id="footerCta" contenteditable="true" class="outline-none">বিস্তারিত কমেন্টে</span>
@@ -721,7 +975,7 @@
         </div>
 
         <p class="text-[11px] text-slate-500 mt-3 text-center max-w-[420px]">
-          লম্বাটে ছবি বা নোটিশ আপলোড করলে স্বয়ংক্রিয়ভাবে না কেটে দুই পাশে মানানসই সলিড ম্যাট ব্যাকগ্রাউন্ড বসবে।
+          পোর্টাল রেড ও গ্রিন থিমে শিরোনামের কোনো শব্দ সিলেক্ট করে “টেক্সট ও ব্যাজ” থেকে <strong>হলুদ লেখা</strong> দিলে আরও আকর্ষণীয় লাগবে।
         </p>
       </div>
     </section>
@@ -770,12 +1024,16 @@
           <!-- TAB 1: DESIGN -->
           <div data-panel="design" class="studio-tab-panel space-y-5">
 
-            <!-- 6 Distinct Themes Selector -->
+            <!-- 9 Distinct Themes Selector (3x3 Clean Grid) -->
             <div>
-              <label class="block text-xs font-bold text-slate-800 mb-2.5">থিম ও লেআউট বেছে নিন</label>
+              <div class="flex items-center justify-between mb-2.5">
+                <label class="text-xs font-bold text-slate-800">থিম ও লেআউট বেছে নিন</label>
+                <span class="text-[11px] font-semibold text-[#3E7300] bg-[#F4F9EC] px-2 py-0.5 rounded-full border border-[#CBE2AE]">৯টি আলাদা ডিজাইন</span>
+              </div>
+
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="themeButtons">
 
-                <button type="button" data-theme="classic" class="theme-btn px-3 py-2.5 rounded-xl border-2 border-[#3E7300] bg-[#F4F9EC] text-[#2A4D00] text-left flex items-center gap-2.5 cursor-pointer transition-all">
+                <button type="button" data-theme="classic" class="theme-btn px-2.5 py-2 rounded-xl border-2 border-[#3E7300] bg-[#F4F9EC] text-[#2A4D00] text-left flex items-center gap-2 cursor-pointer transition-all">
                   <span class="w-5 h-5 rounded-full shrink-0 bg-gradient-to-b from-[#FFFFFF] to-[#3E7300] border border-[#3E7300]/50"></span>
                   <div class="min-w-0">
                     <span class="block text-xs font-bold leading-tight truncate">ব্র্যান্ড ক্লাসিক</span>
@@ -783,15 +1041,39 @@
                   </div>
                 </button>
 
-                <button type="button" data-theme="white" class="theme-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2.5 cursor-pointer transition-all">
+                <button type="button" data-theme="portal-red" class="theme-btn px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2 cursor-pointer transition-all">
+                  <span class="w-5 h-5 rounded-full shrink-0 bg-gradient-to-b from-slate-200 via-[#FFFFFF] to-[#9E0E0E] border-2 border-[#D91414]"></span>
+                  <div class="min-w-0">
+                    <span class="block text-xs font-bold leading-tight truncate">পোর্টাল রেড</span>
+                    <span class="block text-[10px] text-[#E52E2E] font-semibold truncate">ব্রিজ লোগো</span>
+                  </div>
+                </button>
+
+                <button type="button" data-theme="portal-green" class="theme-btn px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2 cursor-pointer transition-all">
+                  <span class="w-5 h-5 rounded-full shrink-0 bg-gradient-to-b from-slate-200 via-[#FFFFFF] to-[#1E3F00] border-2 border-[#3E7300]"></span>
+                  <div class="min-w-0">
+                    <span class="block text-xs font-bold leading-tight truncate">পোর্টাল গ্রিন</span>
+                    <span class="block text-[10px] text-[#3E7300] font-semibold truncate">ব্র্যান্ড ব্রিজ</span>
+                  </div>
+                </button>
+
+                <button type="button" data-theme="sage-feature" class="theme-btn px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2 cursor-pointer transition-all">
+                  <span class="w-5 h-5 rounded-full shrink-0 bg-[#DCE8E0] border-2 border-[#0B7A4B]"></span>
+                  <div class="min-w-0">
+                    <span class="block text-xs font-bold leading-tight truncate">মন্তব্য / ফিচার</span>
+                    <span class="block text-[10px] opacity-70 truncate">মিন্ট এডিটোরিয়াল</span>
+                  </div>
+                </button>
+
+                <button type="button" data-theme="white" class="theme-btn px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2 cursor-pointer transition-all">
                   <span class="w-5 h-5 rounded-full shrink-0 bg-white border-2 border-slate-900"></span>
                   <div class="min-w-0">
-                    <span class="block text-xs font-bold leading-tight truncate">পত্রিকা এডিটোরিয়াল</span>
+                    <span class="block text-xs font-bold leading-tight truncate">পত্রিকা সাদা</span>
                     <span class="block text-[10px] opacity-70 truncate">শিরোনাম ওপরে</span>
                   </div>
                 </button>
 
-                <button type="button" data-theme="breaking" class="theme-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2.5 cursor-pointer transition-all">
+                <button type="button" data-theme="breaking" class="theme-btn px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2 cursor-pointer transition-all">
                   <span class="w-5 h-5 rounded-full shrink-0 bg-[#9B111E] border-2 border-[#FACC15]"></span>
                   <div class="min-w-0">
                     <span class="block text-xs font-bold leading-tight truncate">টিভি ব্রেকিং</span>
@@ -799,7 +1081,7 @@
                   </div>
                 </button>
 
-                <button type="button" data-theme="midnight" class="theme-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2.5 cursor-pointer transition-all">
+                <button type="button" data-theme="midnight" class="theme-btn px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2 cursor-pointer transition-all">
                   <span class="w-5 h-5 rounded-full shrink-0 bg-[#0D1117] border-2 border-[#84CC16]"></span>
                   <div class="min-w-0">
                     <span class="block text-xs font-bold leading-tight truncate">ডার্ক ম্যাগাজিন</span>
@@ -807,7 +1089,7 @@
                   </div>
                 </button>
 
-                <button type="button" data-theme="quote" class="theme-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2.5 cursor-pointer transition-all">
+                <button type="button" data-theme="quote" class="theme-btn px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2 cursor-pointer transition-all">
                   <span class="w-5 h-5 rounded-full shrink-0 bg-[#FAF8F2] border-2 border-[#162A1B]"></span>
                   <div class="min-w-0">
                     <span class="block text-xs font-bold leading-tight truncate">কোট কার্ড</span>
@@ -815,7 +1097,7 @@
                   </div>
                 </button>
 
-                <button type="button" data-theme="fullbleed" class="theme-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2.5 cursor-pointer transition-all">
+                <button type="button" data-theme="fullbleed" class="theme-btn col-span-2 sm:col-span-1 px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left flex items-center gap-2 cursor-pointer transition-all">
                   <span class="w-5 h-5 rounded-full shrink-0 bg-gradient-to-b from-slate-300 to-slate-900 border border-slate-700"></span>
                   <div class="min-w-0">
                     <span class="block text-xs font-bold leading-tight truncate">ফুল-ব্লিড কভার</span>
@@ -1234,6 +1516,47 @@
 
     </section>
   </main>
+
+  <!-- Website Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+
+      <!-- Top Row: Brand & Feature Pills -->
+      <div class="flex flex-col md:flex-row items-center md:items-start justify-between gap-4">
+        <div class="flex items-center gap-3 text-center md:text-left">
+          <div class="w-9 h-9 rounded-lg bg-[#3E7300] text-white flex items-center justify-center font-bold text-base shadow-xs border-b-2 border-[#F23838] shrink-0">
+            প্র
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 leading-tight">প্রতিবেদন চিত্র — নিউজ কার্ড এডিটর</h2>
+            <p class="text-xs text-slate-500 mt-0.5">দ্রুত, মানসম্মত ও ব্র্যান্ডেড বাংলা নিউজ ফটোকার্ড তৈরির অনলাইন স্টুডিও।</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center md:justify-end gap-2 text-[11px] font-semibold">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4F9EC] text-[#2A4D00] border border-[#CBE2AE]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#3E7300]"></span>
+            ১০০% নিরাপদ • সব কাজ ব্রাউজারেই হয়
+          </span>
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            HD 1080px এক্সপোর্ট
+          </span>
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            Ctrl+V ছবি পেস্ট
+          </span>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Copyright & Developer Credit -->
+      <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <p>© ২০২৬ <span class="font-bold text-slate-700">প্রতিবেদন চিত্র (Protibedon Chitro)</span> • সর্বস্বত্ব সংরক্ষিত।</p>
+        <p class="text-[11px] text-slate-500">
+          Developed by <a href="https://muazalmuttaki.vercel.app/" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#3E7300] hover:underline">Muaz Al Muttaki</a>
+        </p>
+      </div>
+
+    </div>
+  </footer>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 bg-[#19290C] text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap"></div>

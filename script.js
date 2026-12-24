@@ -17,7 +17,7 @@ const EXPORT_SPECS = {
 function createEmptySlot() {
     return {
         image: null,
-        fitMode: 'auto',      // 'auto' (লম্বা ছবি অটো-ফিট) | 'cover' (ফিল/ক্রপ) | 'contain' (ফিট/পুরো)
+        fitMode: 'auto',      // 'auto' | 'cover' | 'contain'
         matteColor: '#e2e6e1', // Clean solid matte color sampled from photo edges
         zoom: 1,
         posX: 0,
@@ -43,7 +43,6 @@ function extractMatteBackdropColor(img) {
 
         for (let y = 0; y < size; y++) {
             for (let x = 0; x < size; x++) {
-                // Sample left 2 cols, right 2 cols, and top 2 rows (natural photo background)
                 const isEdge = x < 2 || x >= size - 2 || y < 2;
                 if (!isEdge) continue;
 
@@ -63,13 +62,11 @@ function extractMatteBackdropColor(img) {
         let g = gSum / count;
         let b = bSum / count;
 
-        // Gently desaturate (45%) so sidebars stay calm, neutral, and editorial
         const lum = 0.299 * r + 0.587 * g + 0.114 * b;
         r = r * 0.55 + lum * 0.45;
         g = g * 0.55 + lum * 0.45;
         b = b * 0.55 + lum * 0.45;
 
-        // Subtle tonal separation so the centered photo edge reads crisply
         if (lum > 220) {
             r *= 0.94; g *= 0.94; b *= 0.94;
         } else if (lum > 165) {
@@ -90,6 +87,7 @@ function extractMatteBackdropColor(img) {
 // DOM Elements
 // ----------------------------
 const card = document.getElementById('card');
+const cardRibbonDate = document.getElementById('cardRibbonDate');
 const cardBody = document.getElementById('cardBody');
 const logoContainer = document.getElementById('logoContainer');
 const logoPill = document.getElementById('logoPill');
@@ -208,21 +206,53 @@ const copyBtnText = document.getElementById('copyBtnText');
 const toastEl = document.getElementById('toast');
 
 // ----------------------------
-// 6 Distinct Theme Specifications
+// 9 Distinct Theme Specifications
 // ----------------------------
 const THEMES = {
     classic: {
         label: 'ব্র্যান্ড ক্লাসিক',
-        dateInHeader: false,
+        datePlacement: 'footer',
+        logoPlacement: 'top',
         headlineFirst: false,
         splitHeader: false,
         canvasRadius: 8,
         defaultAlign: 'text-center',
         placeholder: 'এখানে শিরোনাম লিখুন'
     },
+    'portal-red': {
+        label: 'পোর্টাল রেড',
+        datePlacement: 'ribbon',
+        logoPlacement: 'bridge',
+        headlineFirst: false,
+        splitHeader: false,
+        canvasRadius: 0,
+        defaultAlign: 'text-center',
+        placeholder: 'এখানে শিরোনাম লিখুন'
+    },
+    'portal-green': {
+        label: 'পোর্টাল গ্রিন',
+        datePlacement: 'ribbon',
+        logoPlacement: 'bridge',
+        headlineFirst: false,
+        splitHeader: false,
+        canvasRadius: 0,
+        defaultAlign: 'text-center',
+        placeholder: 'এখানে শিরোনাম লিখুন'
+    },
+    'sage-feature': {
+        label: 'মন্তব্য / ফিচার',
+        datePlacement: 'footer',
+        logoPlacement: 'top',
+        headlineFirst: false,
+        splitHeader: false,
+        canvasRadius: 2,
+        defaultAlign: 'text-center',
+        placeholder: 'এখানে শিরোনাম লিখুন'
+    },
     white: {
-        label: 'পত্রিকা এডিটোরিয়াল',
-        dateInHeader: true,
+        label: 'পত্রিকা সাদা',
+        datePlacement: 'header',
+        logoPlacement: 'top',
         headlineFirst: true,
         splitHeader: true,
         canvasRadius: 0,
@@ -231,7 +261,8 @@ const THEMES = {
     },
     breaking: {
         label: 'টিভি ব্রেকিং',
-        dateInHeader: true,
+        datePlacement: 'header',
+        logoPlacement: 'top',
         headlineFirst: false,
         splitHeader: true,
         canvasRadius: 3,
@@ -240,7 +271,8 @@ const THEMES = {
     },
     midnight: {
         label: 'ডার্ক ম্যাগাজিন',
-        dateInHeader: true,
+        datePlacement: 'header',
+        logoPlacement: 'top',
         headlineFirst: false,
         splitHeader: true,
         canvasRadius: 9,
@@ -249,7 +281,8 @@ const THEMES = {
     },
     quote: {
         label: 'কোট কার্ড',
-        dateInHeader: false,
+        datePlacement: 'footer',
+        logoPlacement: 'top',
         headlineFirst: false,
         splitHeader: false,
         canvasRadius: 999,
@@ -258,7 +291,8 @@ const THEMES = {
     },
     fullbleed: {
         label: 'ফুল-ব্লিড কভার',
-        dateInHeader: false,
+        datePlacement: 'footer',
+        logoPlacement: 'top',
         headlineFirst: false,
         splitHeader: false,
         canvasRadius: 0,
@@ -601,34 +635,48 @@ function restoreFromStorage() {
 }
 
 // ----------------------------
-// Clean CSS-Driven Theme Switching
+// Clean Multi-Architecture Theme Switching
 // ----------------------------
 function applyTheme(themeKey, userTriggered = false) {
     state.theme = THEMES[themeKey] ? themeKey : 'classic';
     const t = THEMES[state.theme];
     const isQuote = state.theme === 'quote';
     const isFullbleed = state.theme === 'fullbleed';
+    const isBridge = t.logoPlacement === 'bridge';
 
     card.dataset.theme = state.theme;
 
-    // 1. Place Date in Header or Footer per Theme Architecture
-    if (t.dateInHeader) {
+    // 1. Place Date in Top Ribbon, Top Header, or Bottom Footer per Theme
+    cardRibbonDate.classList.add('hidden');
+    headerDateSlot.classList.add('hidden');
+    footerDateSlot.classList.add('hidden');
+
+    if (t.datePlacement === 'ribbon') {
+        cardRibbonDate.appendChild(footerDate);
+        cardRibbonDate.classList.remove('hidden');
+    } else if (t.datePlacement === 'header') {
         headerDateSlot.appendChild(footerDate);
         headerDateSlot.classList.remove('hidden');
-        footerDateSlot.classList.add('hidden');
     } else {
         footerDateSlot.appendChild(footerDate);
-        headerDateSlot.classList.add('hidden');
         footerDateSlot.classList.remove('hidden');
     }
 
-    // 2. Clean DOM Order for Headline-First (Editorial White) vs Photo-First
+    // 2. Clean DOM Order for Headline-First vs Photo-First & Top Logo vs Bridge Logo
     if (t.headlineFirst) {
+        card.insertBefore(logoContainer, cardBody);
         cardBody.appendChild(quoteBadgeWrap);
         cardBody.appendChild(textStack);
         cardBody.appendChild(imageFrame);
         cardBody.appendChild(fullbleedGradient);
+    } else if (isBridge) {
+        cardBody.appendChild(quoteBadgeWrap);
+        cardBody.appendChild(imageFrame);
+        cardBody.appendChild(logoContainer); // Bridges cleanly between photo and headline panel
+        cardBody.appendChild(fullbleedGradient);
+        cardBody.appendChild(textStack);
     } else {
+        card.insertBefore(logoContainer, cardBody);
         cardBody.appendChild(quoteBadgeWrap);
         cardBody.appendChild(imageFrame);
         cardBody.appendChild(fullbleedGradient);
@@ -1011,11 +1059,17 @@ function syncBadgeText(val, sourceEl = null) {
 }
 
 function updateOverlayVisibility() {
+    const t = THEMES[state.theme] || THEMES.classic;
     const isQuote = state.theme === 'quote';
     const isFullbleed = state.theme === 'fullbleed';
+    const isRibbon = t.datePlacement === 'ribbon';
+    const isBridge = t.logoPlacement === 'bridge';
     const isDual = state.photoMode === 'dual' && !isQuote;
 
+    // Move category badge to top-right when top-left has the slanted date ribbon
     newsBadgeWrap.classList.toggle('hidden', !state.showBadge || isQuote || isFullbleed);
+    newsBadgeWrap.classList.remove('left-2.5', 'right-2.5');
+    newsBadgeWrap.classList.add(isRibbon ? 'right-2.5' : 'left-2.5');
 
     const showQuoteBadge = state.showBadge && isQuote;
     quoteBadgeWrap.classList.toggle('hidden', !showQuoteBadge);
@@ -1024,26 +1078,36 @@ function updateOverlayVisibility() {
     fullbleedCategoryBadge.classList.toggle('hidden', !state.showBadge || !isFullbleed);
 
     photoCreditWrap.classList.toggle('hidden', !state.showCredit || isQuote);
-    photoCreditWrap.classList.remove('bottom-2', 'left-2', 'top-2.5', 'right-2.5', 'top-[54px]');
+    photoCreditWrap.classList.remove('bottom-2', 'bottom-5', 'left-2', 'top-2.5', 'right-2.5', 'top-[54px]');
     if (isFullbleed) {
         photoCreditWrap.classList.add('top-[54px]', 'right-2.5');
     } else if (isDual && state.showDualLabels) {
         photoCreditWrap.classList.add('top-2.5', 'right-2.5');
+    } else if (isBridge) {
+        photoCreditWrap.classList.add('bottom-5', 'left-2');
     } else {
         photoCreditWrap.classList.add('bottom-2', 'left-2');
     }
 
     dualLabelsWrap.classList.toggle('hidden', !(isDual && state.showDualLabels));
-    dualLabelsWrap.classList.remove('bottom-2', 'top-[54px]');
-    dualLabelsWrap.classList.add(isFullbleed ? 'top-[54px]' : 'bottom-2');
+    dualLabelsWrap.classList.remove('bottom-2', 'bottom-5', 'top-[54px]');
+    if (isFullbleed) {
+        dualLabelsWrap.classList.add('top-[54px]');
+    } else if (isBridge) {
+        dualLabelsWrap.classList.add('bottom-5');
+    } else {
+        dualLabelsWrap.classList.add('bottom-2');
+    }
 
     vsBadgeWrap.classList.toggle('hidden', !(isDual && state.showVsBadge));
     vsBadgeWrap.classList.remove('top-1/2', 'top-[40%]');
     vsBadgeWrap.classList.add(isFullbleed ? 'top-[40%]' : 'top-1/2');
 
-    dragHint.classList.remove('top-2', 'right-2', 'top-[54px]', 'left-2.5');
+    dragHint.classList.remove('top-2', 'right-2', 'bottom-5', 'top-[54px]', 'left-2.5');
     if (isFullbleed) {
         dragHint.classList.add('top-[54px]', 'left-2.5');
+    } else if (isBridge) {
+        dragHint.classList.add('bottom-5', 'right-2');
     } else {
         dragHint.classList.add('top-2', 'right-2');
     }
@@ -1109,6 +1173,8 @@ function applyLogoUI() {
     logoContainer.classList.remove('justify-start', 'justify-center', 'justify-end', 'justify-between');
     if (t.splitHeader) {
         logoContainer.classList.add('justify-between');
+    } else if (t.logoPlacement === 'bridge') {
+        logoContainer.classList.add('justify-center');
     } else {
         logoContainer.classList.add(state.logoAlign);
     }
@@ -1353,11 +1419,9 @@ function drawRoundedRectPath(ctx, x, y, w, h, r) {
 }
 
 function resolveEffectiveFitMode(slot, boxRatio) {
-    // Circular quote portraits always fill the circle cleanly
     if (state.theme === 'quote') return 'cover';
     if (slot.fitMode === 'cover' || slot.fitMode === 'contain') return slot.fitMode;
 
-    // Smart 'auto' mode: tall/vertical photos & notices fit cleanly with matte sidebars
     if (state.theme === 'fullbleed') return 'cover';
     if (!slot.image) return 'cover';
 
@@ -1425,7 +1489,6 @@ function drawSlotOnContext(ctx, slotIndex) {
     ctx.clip();
 
     if (slot.image) {
-        // Clean, uniform edge-matched solid matte backdrop when photo is fitted
         if (geo.effectiveFit === 'contain') {
             ctx.fillStyle = slot.matteColor || '#e2e6e1';
             ctx.fillRect(geo.slotX, 0, geo.slotW, geo.slotH);
@@ -1812,7 +1875,7 @@ function applyHighlight(styleType) {
 }
 
 // ----------------------------
-// Uniform Fixed-Resolution Export with Bengali Pill Vertical Centering Fix
+// Uniform Fixed-Resolution Export with Full Footer, Ribbon & Badge Centering Fix
 // ----------------------------
 const FORMAT_META = {
     png: { mime: 'image/png', ext: 'png', label: 'PNG', quality: 1 },
@@ -1874,29 +1937,30 @@ async function renderCardToCanvas(forJpeg = false) {
         logging: false,
         backgroundColor: forJpeg ? '#ffffff' : null,
         onclone: (clonedDoc) => {
-            // Compensate for html2canvas downward baseline shift on Bengali pills & badges
-            const pillAdjustments = [
-                { sel: '#newsCategoryBadge', dy: -4.5 },
-                { sel: '#quoteCategoryBadge', dy: -4.5 },
-                { sel: '#fullbleedCategoryBadge', dy: -4.5 },
-                { sel: '#dualLabelLeft', dy: -3.5 },
-                { sel: '#dualLabelRight', dy: -3.5 },
-                { sel: '#photoCreditText', dy: -2.5 },
-                { sel: '#card[data-theme="breaking"] #headerDateSlot', dy: -4.5 },
-                { sel: '#card[data-theme="breaking"] #footerBrand', dy: -2 },
-                { sel: '#card[data-theme="breaking"] #footerCta', dy: -3 },
-                { sel: '#card[data-theme="midnight"] #footerCta', dy: -4.5 },
-                { sel: '#card[data-theme="fullbleed"] #footerCta', dy: -4.5 }
+            // Compensate for html2canvas downward baseline shift on ALL badges, ribbons & footer texts
+            const textAdjustments = [
+                { sel: '#newsCategoryBadge', dy: -3.5 },
+                { sel: '#quoteCategoryBadge', dy: -3.5 },
+                { sel: '#fullbleedCategoryBadge', dy: -3.5 },
+                { sel: '#dualLabelLeft', dy: -3 },
+                { sel: '#dualLabelRight', dy: -3 },
+                { sel: '#photoCreditText', dy: -2 },
+                { sel: '#cardRibbonDate #footerDate', dy: -3 },
+                { sel: '#card[data-theme="breaking"] #headerDateSlot #footerDate', dy: -3.5 },
+                { sel: '#cardFooter #footerBrand', dy: -2.5 },
+                { sel: '#cardFooter #footerCta', dy: -3.5 },
+                { sel: '#cardFooter #footerDate', dy: -3.5 }
             ];
 
-            pillAdjustments.forEach(({ sel, dy }) => {
+            textAdjustments.forEach(({ sel, dy }) => {
                 const el = clonedDoc.querySelector(sel);
-                if (!el || el.classList.contains('hidden')) return;
+                if (!el || el.classList.contains('hidden') || el.dataset.exportShifted) return;
+                el.dataset.exportShifted = '1';
                 const inner = clonedDoc.createElement('span');
                 inner.style.position = 'relative';
                 inner.style.top = `${dy}px`;
                 inner.style.display = 'inline-block';
-                inner.style.lineHeight = '1.15';
+                inner.style.lineHeight = '1';
                 while (el.firstChild) {
                     inner.appendChild(el.firstChild);
                 }
