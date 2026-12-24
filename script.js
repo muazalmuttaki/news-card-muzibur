@@ -2,15 +2,23 @@
 // Storage Keys & Constants
 // ----------------------------
 const STORAGE_KEYS = {
-    AUTOSAVE: 'protibedon_news_autosave_v5',
+    AUTOSAVE: 'protibedon_news_autosave_v7',
     BRAND_PRESET: 'protibedon_brand_preset_v5'
 };
 const DEFAULT_LOGO_SRC = 'assets/logo.png';
-const DEFAULT_LOGO_SIZE = 145;
+const DEFAULT_LOGO_SIZE = 112;
+
+// Strict Uniform Export Dimensions (Every card exports at exact pixel size)
+const EXPORT_SPECS = {
+    '1:1': { width: 1080, height: 1080, multiplier: 1.0, label: '1080×1080' },
+    '4:5': { width: 1080, height: 1350, multiplier: 1.25, label: '1080×1350' }
+};
 
 function createEmptySlot() {
     return {
         image: null,
+        fitMode: 'auto',      // 'auto' (লম্বা ছবি অটো-ফিট) | 'cover' (ফিল/ক্রপ) | 'contain' (ফিট/পুরো)
+        matteColor: '#e2e6e1', // Clean solid matte color sampled from photo edges
         zoom: 1,
         posX: 0,
         posY: 0,
@@ -18,6 +26,64 @@ function createEmptySlot() {
         contrast: 100,
         saturation: 100
     };
+}
+
+// Sample the photo's edge pixels to create a clean, smooth solid matte color for tall photos
+function extractMatteBackdropColor(img) {
+    try {
+        const size = 32;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, size, size);
+        const data = ctx.getImageData(0, 0, size, size).data;
+
+        let rSum = 0, gSum = 0, bSum = 0, count = 0;
+
+        for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size; x++) {
+                // Sample left 2 cols, right 2 cols, and top 2 rows (natural photo background)
+                const isEdge = x < 2 || x >= size - 2 || y < 2;
+                if (!isEdge) continue;
+
+                const i = (y * size + x) * 4;
+                if (data[i + 3] < 200) continue;
+
+                rSum += data[i];
+                gSum += data[i + 1];
+                bSum += data[i + 2];
+                count++;
+            }
+        }
+
+        if (count === 0) return '#e2e6e1';
+
+        let r = rSum / count;
+        let g = gSum / count;
+        let b = bSum / count;
+
+        // Gently desaturate (45%) so sidebars stay calm, neutral, and editorial
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        r = r * 0.55 + lum * 0.45;
+        g = g * 0.55 + lum * 0.45;
+        b = b * 0.55 + lum * 0.45;
+
+        // Subtle tonal separation so the centered photo edge reads crisply
+        if (lum > 220) {
+            r *= 0.94; g *= 0.94; b *= 0.94;
+        } else if (lum > 165) {
+            r *= 0.95; g *= 0.95; b *= 0.95;
+        } else if (lum < 70) {
+            r = Math.min(255, r + 16);
+            g = Math.min(255, g + 16);
+            b = Math.min(255, b + 16);
+        }
+
+        return `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
+    } catch {
+        return '#e2e6e1';
+    }
 }
 
 // ----------------------------
@@ -73,12 +139,13 @@ const vsBadgeWrap = document.getElementById('vsBadgeWrap');
 const vsBadgeText = document.getElementById('vsBadgeText');
 const swapSlotsBtn = document.getElementById('swapSlotsBtn');
 const activeSlotTag = document.getElementById('activeSlotTag');
+const activeSlotTagFit = document.getElementById('activeSlotTagFit');
 
 const zoomSlider = document.getElementById('zoomSlider');
 const posXSlider = document.getElementById('posXSlider');
 const posYSlider = document.getElementById('posYSlider');
+const frameHeightWrap = document.getElementById('frameHeightWrap');
 const frameHeightSlider = document.getElementById('frameHeightSlider');
-const frameHeightLabel = document.getElementById('frameHeightLabel');
 
 const zoomVal = document.getElementById('zoomVal');
 const posXVal = document.getElementById('posXVal');
@@ -149,7 +216,7 @@ const THEMES = {
         dateInHeader: false,
         headlineFirst: false,
         splitHeader: false,
-        canvasRadius: 10,
+        canvasRadius: 8,
         defaultAlign: 'text-center',
         placeholder: 'এখানে শিরোনাম লিখুন'
     },
@@ -176,7 +243,7 @@ const THEMES = {
         dateInHeader: true,
         headlineFirst: false,
         splitHeader: true,
-        canvasRadius: 10,
+        canvasRadius: 9,
         defaultAlign: 'text-left',
         placeholder: 'এখানে শিরোনাম লিখুন'
     },
@@ -209,15 +276,13 @@ const state = {
     slots: [createEmptySlot(), createEmptySlot()],
     showDualLabels: false,
     showVsBadge: false,
-    frameHeight: 240,
-    quoteCircleSize: 126,
-    fullbleedHeight: 460,
+    quoteCircleSize: 114,
     showShade: false,
     theme: 'classic',
-    ratio: 'auto',
+    ratio: '1:1',
     fontClass: 'font-solaiman',
     fontSize: 22,
-    lineHeight: 1.4,
+    lineHeight: 1.38,
     headlineAlign: 'text-center',
     showBadge: false,
     showCredit: false,
@@ -287,7 +352,7 @@ if (mobilePinBtn) {
         previewStageSection.classList.toggle('sticky', state.mobilePinned);
         previewStageSection.classList.toggle('top-[56px]', state.mobilePinned);
         previewStageSection.classList.toggle('z-20', state.mobilePinned);
-        previewStageSection.classList.toggle('max-h-[44vh]', state.mobilePinned);
+        previewStageSection.classList.toggle('max-h-[46vh]', state.mobilePinned);
         previewStageSection.classList.toggle('overflow-y-auto', state.mobilePinned);
         previewStageSection.classList.toggle('rounded-2xl', state.mobilePinned);
         previewStageSection.classList.toggle('shadow-lg', state.mobilePinned);
@@ -307,18 +372,12 @@ if (mobilePinBtn) {
     });
 }
 
-const RATIO_LABELS = {
-    auto: 'অটো',
-    '1:1': '1:1 স্কয়ার',
-    '4:5': '4:5 পোর্ট্রেট'
-};
-
 function updateStageMetaBadge() {
     if (!stageMetaBadge) return;
     const tLabel = THEMES[state.theme]?.label || 'ব্র্যান্ড ক্লাসিক';
-    const rLabel = RATIO_LABELS[state.ratio] || 'অটো';
+    const spec = EXPORT_SPECS[state.ratio] || EXPORT_SPECS['1:1'];
     const modeSuffix = state.photoMode === 'dual' && state.theme !== 'quote' ? ' • ডুয়াল' : '';
-    stageMetaBadge.textContent = `${tLabel} • ${rLabel}${modeSuffix}`;
+    stageMetaBadge.textContent = `${tLabel} • ${spec.label}${modeSuffix}`;
 }
 
 // ----------------------------
@@ -344,9 +403,7 @@ function saveDraftToStorage() {
         fontSize: state.fontSize,
         lineHeight: state.lineHeight,
         headlineAlign: state.headlineAlign,
-        frameHeight: state.frameHeight,
         quoteCircleSize: state.quoteCircleSize,
-        fullbleedHeight: state.fullbleedHeight,
         showShade: state.showShade,
         showBadge: state.showBadge,
         badgeText: badgeInput.value,
@@ -404,7 +461,7 @@ function applyBrandPresetData(preset) {
     if (preset.fontClass && FONT_CLASSES.includes(preset.fontClass)) state.fontClass = preset.fontClass;
     if (typeof preset.showLogo === 'boolean') state.showLogo = preset.showLogo;
     if (preset.logoAlign) state.logoAlign = preset.logoAlign;
-    if (preset.logoSize) state.logoSize = preset.logoSize;
+    if (preset.logoSize) state.logoSize = Math.min(180, Math.max(65, Number(preset.logoSize)));
     state.customLogoDataUrl = preset.customLogoDataUrl || null;
 
     if (preset.footerBrand) footerBrand.textContent = preset.footerBrand;
@@ -468,16 +525,14 @@ function restoreFromStorage() {
             state.theme = THEMES[draft.theme] ? draft.theme : 'classic';
             if (state.theme === 'quote') state.photoMode = 'single';
 
-            state.ratio = ['auto', '1:1', '4:5'].includes(draft.ratio) ? draft.ratio : 'auto';
+            state.ratio = EXPORT_SPECS[draft.ratio] ? draft.ratio : '1:1';
             state.fontClass = FONT_CLASSES.includes(draft.fontClass) ? draft.fontClass : 'font-solaiman';
             state.fontSize = Number(draft.fontSize) || 22;
-            state.lineHeight = Number(draft.lineHeight) || 1.4;
+            state.lineHeight = Number(draft.lineHeight) || 1.38;
             state.headlineAlign = ['text-left', 'text-center', 'text-right'].includes(draft.headlineAlign)
                 ? draft.headlineAlign
                 : THEMES[state.theme].defaultAlign;
-            state.frameHeight = Number(draft.frameHeight) || 240;
-            state.quoteCircleSize = Number(draft.quoteCircleSize) || 126;
-            state.fullbleedHeight = Number(draft.fullbleedHeight) || 460;
+            state.quoteCircleSize = Number(draft.quoteCircleSize) || 114;
             state.showShade = Boolean(draft.showShade);
             state.showBadge = Boolean(draft.showBadge);
             state.showCredit = Boolean(draft.showCredit);
@@ -496,9 +551,7 @@ function restoreFromStorage() {
                 dualLabelRight.textContent = draft.dualLabelRight;
             }
             if (draft.vsBadgeText) vsBadgeText.textContent = draft.vsBadgeText;
-            if (draft.badgeText) {
-                syncBadgeText(draft.badgeText);
-            }
+            if (draft.badgeText) syncBadgeText(draft.badgeText);
             if (draft.creditText) {
                 creditInput.value = draft.creditText;
                 photoCreditText.textContent = draft.creditText;
@@ -556,7 +609,6 @@ function applyTheme(themeKey, userTriggered = false) {
     const isQuote = state.theme === 'quote';
     const isFullbleed = state.theme === 'fullbleed';
 
-    // Set single clean data-theme attribute (drives all theme-specific CSS)
     card.dataset.theme = state.theme;
 
     // 1. Place Date in Header or Footer per Theme Architecture
@@ -583,13 +635,13 @@ function applyTheme(themeKey, userTriggered = false) {
         cardBody.appendChild(textStack);
     }
 
-    // 3. Apply Ideal Default Alignment When User Switches Theme
+    // 3. Ideal Default Alignment When Switching Themes
     if (userTriggered) {
         state.headlineAlign = t.defaultAlign;
         applyHeadlineAlignUI();
     }
 
-    // 4. Toggle Theme-Specific Sections
+    // 4. Toggle Theme-Specific Elements
     fullbleedGradient.classList.toggle('hidden', !isFullbleed);
     fullbleedHeaderWrap.classList.toggle('hidden', !isFullbleed);
     fullbleedHeaderWrap.classList.toggle('flex', isFullbleed);
@@ -609,22 +661,11 @@ function applyTheme(themeKey, userTriggered = false) {
     quoteDecor.classList.toggle('hidden', !isQuote);
     quoteAuthorWrap.classList.toggle('hidden', !isQuote);
 
-    // 5. Slider Range per Mode
-    if (isFullbleed) {
-        frameHeightLabel.textContent = 'কার্ডের উচ্চতা';
-        frameHeightSlider.min = 360;
-        frameHeightSlider.max = 580;
-        frameHeightSlider.value = state.fullbleedHeight;
-    } else if (isQuote) {
-        frameHeightLabel.textContent = 'বক্তার ছবির সাইজ';
-        frameHeightSlider.min = 100;
-        frameHeightSlider.max = 180;
+    // 5. Portrait Size Slider Only Needed in Quote Theme
+    frameHeightWrap.classList.toggle('hidden', !isQuote);
+    if (isQuote) {
         frameHeightSlider.value = state.quoteCircleSize;
-    } else {
-        frameHeightLabel.textContent = 'ছবির উচ্চতা';
-        frameHeightSlider.min = 160;
-        frameHeightSlider.max = 350;
-        frameHeightSlider.value = state.frameHeight;
+        frameHeightVal.textContent = `${state.quoteCircleSize}px`;
     }
 
     // 6. Active Theme Button UI
@@ -650,18 +691,13 @@ function applyTheme(themeKey, userTriggered = false) {
 }
 
 function applyImageFrameDimensions() {
-    if (state.theme === 'fullbleed') {
-        imageFrame.style.width = '';
-        imageFrame.style.height = '';
-        frameHeightVal.textContent = state.ratio === 'auto' ? `${state.fullbleedHeight}px` : state.ratio;
-    } else if (state.theme === 'quote') {
+    if (state.theme === 'quote') {
         imageFrame.style.width = `${state.quoteCircleSize}px`;
         imageFrame.style.height = `${state.quoteCircleSize}px`;
         frameHeightVal.textContent = `${state.quoteCircleSize}px`;
     } else {
-        imageFrame.style.width = '100%';
-        imageFrame.style.height = `${state.frameHeight}px`;
-        frameHeightVal.textContent = `${state.frameHeight}px`;
+        imageFrame.style.width = '';
+        imageFrame.style.height = '';
     }
 }
 
@@ -670,7 +706,40 @@ document.querySelectorAll('.theme-btn').forEach((btn) => {
 });
 
 // ----------------------------
-// Dual Photo Mode Controls
+// Strict Locked Aspect Ratio Switcher
+// ----------------------------
+function applyAspectRatio(userTriggered = false) {
+    const spec = EXPORT_SPECS[state.ratio] || EXPORT_SPECS['1:1'];
+    const width = card.offsetWidth || 420;
+    const lockedHeight = Math.round(width * spec.multiplier);
+
+    card.style.height = `${lockedHeight}px`;
+    card.style.minHeight = `${lockedHeight}px`;
+
+    applyImageFrameDimensions();
+
+    document.querySelectorAll('.ratio-btn').forEach((btn) => {
+        const active = btn.dataset.ratio === state.ratio;
+        btn.classList.toggle('bg-[#3E7300]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-xs', active);
+        btn.classList.toggle('text-slate-600', !active);
+    });
+
+    updateStageMetaBadge();
+    requestAnimationFrame(() => renderImageCanvas());
+    if (userTriggered) scheduleAutoSave();
+}
+
+document.querySelectorAll('.ratio-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        state.ratio = btn.dataset.ratio;
+        applyAspectRatio(true);
+    });
+});
+
+// ----------------------------
+// Dual Photo Mode & Auto / Fill / Fit Controls
 // ----------------------------
 function setPhotoMode(mode) {
     if (mode === 'dual' && state.theme === 'quote') {
@@ -693,6 +762,37 @@ function setActiveSlot(slotIndex) {
     state.activeSlot = slotIndex === 1 && state.photoMode === 'dual' ? 1 : 0;
     updatePhotoModeUI();
 }
+
+function updateFitModeButtonsUI() {
+    const mode = getActiveSlot().fitMode || 'auto';
+    document.querySelectorAll('.fit-mode-btn').forEach((btn) => {
+        const active = btn.dataset.fit === mode;
+        btn.classList.toggle('bg-[#3E7300]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-xs', active);
+        btn.classList.toggle('text-slate-600', !active);
+    });
+}
+
+document.querySelectorAll('.fit-mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const slot = getActiveSlot();
+        const mode = btn.dataset.fit;
+        slot.fitMode = ['auto', 'cover', 'contain'].includes(mode) ? mode : 'auto';
+        slot.zoom = 1;
+        slot.posX = 0;
+        slot.posY = 0;
+        syncSlidersFromActiveSlot();
+        renderImageCanvas();
+
+        const msgs = {
+            auto: 'অটো মোড—লম্বা ছবি নিজেই ফিট হবে',
+            cover: 'ফিল মোড—পুরো ফ্রেম জুড়ে ছবি বসবে',
+            contain: 'ফিট মোড—পুরো ছবি না কেটে দেখাবে'
+        };
+        showToast(msgs[slot.fitMode]);
+    });
+});
 
 function updatePhotoModeUI() {
     const isDual = state.photoMode === 'dual' && state.theme !== 'quote';
@@ -728,11 +828,14 @@ function updatePhotoModeUI() {
         const slotLabel = state.activeSlot === 0 ? 'বাম ছবি' : 'ডান ছবি';
         activeSlotTag.textContent = `• ${slotLabel}`;
         activeSlotTag.classList.remove('hidden');
+        activeSlotTagFit.textContent = `• ${slotLabel}`;
+        activeSlotTagFit.classList.remove('hidden');
         uploadBtn.textContent = state.slots[state.activeSlot].image ? `${slotLabel} বদলান` : `${slotLabel} নির্বাচন করুন`;
         removeImgBtn.textContent = `${slotLabel} মুছুন`;
         dropZoneHint.innerHTML = `এখন <strong>${slotLabel}</strong> সিলেক্ট আছে • ড্র্যাগ বা <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-sans">Ctrl+V</kbd> করুন`;
     } else {
         activeSlotTag.classList.add('hidden');
+        activeSlotTagFit.classList.add('hidden');
         uploadBtn.textContent = state.slots[0].image ? 'ছবি পরিবর্তন করুন' : 'ছবি নির্বাচন করুন';
         removeImgBtn.textContent = 'ছবি মুছুন';
         dropZoneHint.innerHTML = 'ড্র্যাগ করে ছাড়ুন অথবা <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-sans">Ctrl+V</kbd> দিয়ে পেস্ট করুন';
@@ -849,55 +952,6 @@ function setDualLabelPreset(leftText, rightText) {
 }
 
 // ----------------------------
-// Aspect Ratio Switcher
-// ----------------------------
-function applyAspectRatio(userTriggered = false) {
-    const width = card.offsetWidth || 420;
-    const isFullbleed = state.theme === 'fullbleed';
-
-    if (state.ratio === '1:1') {
-        card.style.minHeight = `${Math.round(width)}px`;
-        if (userTriggered && state.theme !== 'quote' && !isFullbleed) {
-            state.frameHeight = 205;
-            frameHeightSlider.value = 205;
-        }
-    } else if (state.ratio === '4:5') {
-        card.style.minHeight = `${Math.round(width * 1.25)}px`;
-        if (userTriggered && state.theme !== 'quote' && !isFullbleed) {
-            state.frameHeight = 270;
-            frameHeightSlider.value = 270;
-        }
-    } else {
-        card.style.minHeight = isFullbleed ? `${state.fullbleedHeight}px` : '360px';
-        if (userTriggered && state.theme !== 'quote' && !isFullbleed) {
-            state.frameHeight = 240;
-            frameHeightSlider.value = 240;
-        }
-    }
-
-    applyImageFrameDimensions();
-
-    document.querySelectorAll('.ratio-btn').forEach((btn) => {
-        const active = btn.dataset.ratio === state.ratio;
-        btn.classList.toggle('bg-[#3E7300]', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('shadow-xs', active);
-        btn.classList.toggle('text-slate-600', !active);
-    });
-
-    updateStageMetaBadge();
-    requestAnimationFrame(() => renderImageCanvas());
-    if (userTriggered) scheduleAutoSave();
-}
-
-document.querySelectorAll('.ratio-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-        state.ratio = btn.dataset.ratio;
-        applyAspectRatio(true);
-    });
-});
-
-// ----------------------------
 // Bengali Font & Headline Align
 // ----------------------------
 const FONT_CLASSES = ['font-solaiman', 'font-hind', 'font-notoserif', 'font-tiro'];
@@ -970,9 +1024,9 @@ function updateOverlayVisibility() {
     fullbleedCategoryBadge.classList.toggle('hidden', !state.showBadge || !isFullbleed);
 
     photoCreditWrap.classList.toggle('hidden', !state.showCredit || isQuote);
-    photoCreditWrap.classList.remove('bottom-2', 'left-2', 'top-2.5', 'right-2.5', 'top-[64px]');
+    photoCreditWrap.classList.remove('bottom-2', 'left-2', 'top-2.5', 'right-2.5', 'top-[54px]');
     if (isFullbleed) {
-        photoCreditWrap.classList.add('top-[64px]', 'right-2.5');
+        photoCreditWrap.classList.add('top-[54px]', 'right-2.5');
     } else if (isDual && state.showDualLabels) {
         photoCreditWrap.classList.add('top-2.5', 'right-2.5');
     } else {
@@ -980,16 +1034,16 @@ function updateOverlayVisibility() {
     }
 
     dualLabelsWrap.classList.toggle('hidden', !(isDual && state.showDualLabels));
-    dualLabelsWrap.classList.remove('bottom-2', 'top-[64px]');
-    dualLabelsWrap.classList.add(isFullbleed ? 'top-[64px]' : 'bottom-2');
+    dualLabelsWrap.classList.remove('bottom-2', 'top-[54px]');
+    dualLabelsWrap.classList.add(isFullbleed ? 'top-[54px]' : 'bottom-2');
 
     vsBadgeWrap.classList.toggle('hidden', !(isDual && state.showVsBadge));
     vsBadgeWrap.classList.remove('top-1/2', 'top-[40%]');
     vsBadgeWrap.classList.add(isFullbleed ? 'top-[40%]' : 'top-1/2');
 
-    dragHint.classList.remove('top-2', 'right-2', 'top-[64px]', 'left-2.5');
+    dragHint.classList.remove('top-2', 'right-2', 'top-[54px]', 'left-2.5');
     if (isFullbleed) {
-        dragHint.classList.add('top-[64px]', 'left-2.5');
+        dragHint.classList.add('top-[54px]', 'left-2.5');
     } else {
         dragHint.classList.add('top-2', 'right-2');
     }
@@ -1082,6 +1136,7 @@ function applyLogoUI() {
 toggleLogo.addEventListener('change', () => {
     state.showLogo = toggleLogo.checked;
     applyLogoUI();
+    requestAnimationFrame(() => renderImageCanvas());
     scheduleAutoSave();
 });
 
@@ -1123,6 +1178,7 @@ logoSizeSlider.addEventListener('input', () => {
     state.logoSize = Number(logoSizeSlider.value);
     watermark.style.width = `${state.logoSize}px`;
     logoSizeVal.textContent = `${state.logoSize}px`;
+    requestAnimationFrame(() => renderImageCanvas());
     scheduleAutoSave();
 });
 
@@ -1198,7 +1254,8 @@ function handleImageFile(file, targetSlot = state.activeSlot, sourceLabel = null
         img.onload = () => {
             state.slots[idx] = {
                 ...createEmptySlot(),
-                image: img
+                image: img,
+                matteColor: extractMatteBackdropColor(img)
             };
             state.activeSlot = idx;
             updatePhotoModeUI();
@@ -1279,7 +1336,7 @@ window.addEventListener('paste', (e) => {
 });
 
 // ----------------------------
-// High-Res Canvas Renderer
+// High-Res Canvas Renderer (Auto Clean Matte Sidebars for Tall Photos)
 // ----------------------------
 function drawRoundedRectPath(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -1295,9 +1352,24 @@ function drawRoundedRectPath(ctx, x, y, w, h, r) {
     ctx.closePath();
 }
 
+function resolveEffectiveFitMode(slot, boxRatio) {
+    // Circular quote portraits always fill the circle cleanly
+    if (state.theme === 'quote') return 'cover';
+    if (slot.fitMode === 'cover' || slot.fitMode === 'contain') return slot.fitMode;
+
+    // Smart 'auto' mode: tall/vertical photos & notices fit cleanly with matte sidebars
+    if (state.theme === 'fullbleed') return 'cover';
+    if (!slot.image) return 'cover';
+
+    const imgRatio = slot.image.width / slot.image.height;
+    return imgRatio < Math.min(1.15, boxRatio * 0.78) ? 'contain' : 'cover';
+}
+
 function getSlotGeometry(slotIndex) {
     const slot = state.slots[slotIndex];
-    const rect = imageFrame.getBoundingClientRect();
+    const rect = imageCanvas.getBoundingClientRect().width > 0
+        ? imageCanvas.getBoundingClientRect()
+        : imageFrame.getBoundingClientRect();
     const scaleFactor = 3;
     const cw = Math.max(1, Math.round(rect.width * scaleFactor));
     const ch = Math.max(1, Math.round(rect.height * scaleFactor));
@@ -1309,19 +1381,30 @@ function getSlotGeometry(slotIndex) {
     const slotX = isDual && slotIndex === 1 ? slotW + gap : 0;
 
     if (!slot.image) {
-        return { rect, cw, ch, scaleFactor, gap, slotX, slotW, slotH, drawW: 0, drawH: 0, maxOffsetX: 0, maxOffsetY: 0 };
+        return { rect, cw, ch, scaleFactor, gap, slotX, slotW, slotH, effectiveFit: 'cover', drawW: 0, drawH: 0, maxOffsetX: 0, maxOffsetY: 0 };
     }
 
     const imgRatio = slot.image.width / slot.image.height;
     const boxRatio = slotW / slotH;
+    const effectiveFit = resolveEffectiveFitMode(slot, boxRatio);
 
     let baseW, baseH;
-    if (imgRatio > boxRatio) {
-        baseH = slotH;
-        baseW = baseH * imgRatio;
+    if (effectiveFit === 'contain') {
+        if (imgRatio > boxRatio) {
+            baseW = slotW;
+            baseH = baseW / imgRatio;
+        } else {
+            baseH = slotH;
+            baseW = baseH * imgRatio;
+        }
     } else {
-        baseW = slotW;
-        baseH = baseW / imgRatio;
+        if (imgRatio > boxRatio) {
+            baseH = slotH;
+            baseW = baseH * imgRatio;
+        } else {
+            baseW = slotW;
+            baseH = baseW / imgRatio;
+        }
     }
 
     const drawW = baseW * slot.zoom;
@@ -1329,7 +1412,7 @@ function getSlotGeometry(slotIndex) {
     const maxOffsetX = Math.max(0, (drawW - slotW) / 2);
     const maxOffsetY = Math.max(0, (drawH - slotH) / 2);
 
-    return { rect, cw, ch, scaleFactor, gap, slotX, slotW, slotH, drawW, drawH, maxOffsetX, maxOffsetY };
+    return { rect, cw, ch, scaleFactor, gap, slotX, slotW, slotH, effectiveFit, drawW, drawH, maxOffsetX, maxOffsetY };
 }
 
 function drawSlotOnContext(ctx, slotIndex) {
@@ -1342,6 +1425,12 @@ function drawSlotOnContext(ctx, slotIndex) {
     ctx.clip();
 
     if (slot.image) {
+        // Clean, uniform edge-matched solid matte backdrop when photo is fitted
+        if (geo.effectiveFit === 'contain') {
+            ctx.fillStyle = slot.matteColor || '#e2e6e1';
+            ctx.fillRect(geo.slotX, 0, geo.slotW, geo.slotH);
+        }
+
         const offsetX = (slot.posX / 100) * geo.maxOffsetX;
         const offsetY = (slot.posY / 100) * geo.maxOffsetY;
         const drawX = geo.slotX + (geo.slotW - geo.drawW) / 2 + offsetX;
@@ -1372,7 +1461,7 @@ function renderImageCanvas() {
     const ctx = imageCanvas.getContext('2d');
     ctx.clearRect(0, 0, cw, ch);
 
-    const radius = THEMES[state.theme]?.canvasRadius ?? 10;
+    const radius = THEMES[state.theme]?.canvasRadius ?? 8;
 
     ctx.save();
     if (state.theme === 'quote') {
@@ -1455,6 +1544,7 @@ function syncSlidersFromActiveSlot() {
     contrastVal.textContent = `${slot.contrast}%`;
     saturationVal.textContent = `${slot.saturation}%`;
 
+    updateFitModeButtonsUI();
     applyImageFrameDimensions();
 }
 
@@ -1480,23 +1570,12 @@ posYSlider.addEventListener('input', () => {
 });
 
 frameHeightSlider.addEventListener('input', () => {
-    const val = Number(frameHeightSlider.value);
-    if (state.theme === 'fullbleed') {
-        state.fullbleedHeight = val;
-        if (state.ratio !== 'auto') {
-            state.ratio = 'auto';
-        }
-        applyAspectRatio(false);
-    } else if (state.theme === 'quote') {
-        state.quoteCircleSize = val;
+    if (state.theme === 'quote') {
+        state.quoteCircleSize = Number(frameHeightSlider.value);
         applyImageFrameDimensions();
         renderImageCanvas();
-    } else {
-        state.frameHeight = val;
-        applyImageFrameDimensions();
-        renderImageCanvas();
+        scheduleAutoSave();
     }
-    scheduleAutoSave();
 });
 
 brightnessSlider.addEventListener('input', () => {
@@ -1540,6 +1619,7 @@ resetFiltersBtn.addEventListener('click', () => {
 
 resetImageTransformBtn.addEventListener('click', () => {
     const slot = getActiveSlot();
+    slot.fitMode = 'auto';
     slot.zoom = 1;
     slot.posX = 0;
     slot.posY = 0;
@@ -1548,17 +1628,11 @@ resetImageTransformBtn.addEventListener('click', () => {
     slot.saturation = 100;
     state.showShade = false;
 
-    if (state.theme === 'fullbleed') {
-        state.fullbleedHeight = 460;
-        frameHeightSlider.value = 460;
-        applyAspectRatio(false);
-    } else if (state.theme === 'quote') {
-        state.quoteCircleSize = 126;
-        frameHeightSlider.value = 126;
-    } else {
-        state.frameHeight = state.ratio === '1:1' ? 205 : state.ratio === '4:5' ? 270 : 240;
-        frameHeightSlider.value = state.frameHeight;
+    if (state.theme === 'quote') {
+        state.quoteCircleSize = 114;
+        frameHeightSlider.value = 114;
     }
+
     syncSlidersFromActiveSlot();
     renderImageCanvas();
     scheduleAutoSave();
@@ -1662,13 +1736,17 @@ headline.addEventListener('paste', function (e) {
 });
 
 [headline, quoteAuthorName, quoteAuthorRole, footerBrand, footerCta].forEach((el) => {
-    el.addEventListener('input', scheduleAutoSave);
+    el.addEventListener('input', () => {
+        scheduleAutoSave();
+        requestAnimationFrame(() => renderImageCanvas());
+    });
 });
 
 fontSizeSlider.addEventListener('input', () => {
     state.fontSize = Number(fontSizeSlider.value);
     headline.style.fontSize = `${state.fontSize}px`;
     fontSizeVal.textContent = `${state.fontSize}px`;
+    requestAnimationFrame(() => renderImageCanvas());
     scheduleAutoSave();
 });
 
@@ -1676,6 +1754,7 @@ lineHeightSlider.addEventListener('input', () => {
     state.lineHeight = Number(lineHeightSlider.value);
     headline.style.lineHeight = state.lineHeight;
     lineHeightVal.textContent = state.lineHeight;
+    requestAnimationFrame(() => renderImageCanvas());
     scheduleAutoSave();
 });
 
@@ -1733,12 +1812,12 @@ function applyHighlight(styleType) {
 }
 
 // ----------------------------
-// Multi-Format Export & Copy Image
+// Uniform Fixed-Resolution Export with Bengali Pill Vertical Centering Fix
 // ----------------------------
 const FORMAT_META = {
     png: { mime: 'image/png', ext: 'png', label: 'PNG', quality: 1 },
-    jpeg: { mime: 'image/jpeg', ext: 'jpg', label: 'JPG', quality: 0.92 },
-    webp: { mime: 'image/webp', ext: 'webp', label: 'WebP', quality: 0.92 }
+    jpeg: { mime: 'image/jpeg', ext: 'jpg', label: 'JPG', quality: 0.94 },
+    webp: { mime: 'image/webp', ext: 'webp', label: 'WebP', quality: 0.94 }
 };
 
 function applyFormatUI() {
@@ -1769,7 +1848,8 @@ function generateFileName(ext) {
     const hh = String(now.getHours()).padStart(2, '0');
     const min = String(now.getMinutes()).padStart(2, '0');
     const modeTag = state.photoMode === 'dual' ? '-dual' : '';
-    return `protibedon-${state.theme}${modeTag}-${yyyy}-${mm}-${dd}-${hh}${min}.${ext}`;
+    const ratioTag = state.ratio.replace(':', 'x');
+    return `protibedon-${state.theme}${modeTag}-${ratioTag}-${yyyy}-${mm}-${dd}-${hh}${min}.${ext}`;
 }
 
 async function renderCardToCanvas(forJpeg = false) {
@@ -1781,21 +1861,70 @@ async function renderCardToCanvas(forJpeg = false) {
         await document.fonts.ready;
     }
 
+    applyAspectRatio(false);
     renderImageCanvas();
 
-    const targetScale = Math.max(3, Math.ceil(1260 / card.offsetWidth));
+    const spec = EXPORT_SPECS[state.ratio] || EXPORT_SPECS['1:1'];
+    const captureScale = Math.max(3, Math.ceil(spec.width / (card.offsetWidth || 420)));
 
-    return html2canvas(card, {
-        scale: targetScale,
+    const rawCanvas = await html2canvas(card, {
+        scale: captureScale,
         useCORS: true,
         allowTaint: false,
         logging: false,
-        backgroundColor: forJpeg ? '#ffffff' : null
+        backgroundColor: forJpeg ? '#ffffff' : null,
+        onclone: (clonedDoc) => {
+            // Compensate for html2canvas downward baseline shift on Bengali pills & badges
+            const pillAdjustments = [
+                { sel: '#newsCategoryBadge', dy: -4.5 },
+                { sel: '#quoteCategoryBadge', dy: -4.5 },
+                { sel: '#fullbleedCategoryBadge', dy: -4.5 },
+                { sel: '#dualLabelLeft', dy: -3.5 },
+                { sel: '#dualLabelRight', dy: -3.5 },
+                { sel: '#photoCreditText', dy: -2.5 },
+                { sel: '#card[data-theme="breaking"] #headerDateSlot', dy: -4.5 },
+                { sel: '#card[data-theme="breaking"] #footerBrand', dy: -2 },
+                { sel: '#card[data-theme="breaking"] #footerCta', dy: -3 },
+                { sel: '#card[data-theme="midnight"] #footerCta', dy: -4.5 },
+                { sel: '#card[data-theme="fullbleed"] #footerCta', dy: -4.5 }
+            ];
+
+            pillAdjustments.forEach(({ sel, dy }) => {
+                const el = clonedDoc.querySelector(sel);
+                if (!el || el.classList.contains('hidden')) return;
+                const inner = clonedDoc.createElement('span');
+                inner.style.position = 'relative';
+                inner.style.top = `${dy}px`;
+                inner.style.display = 'inline-block';
+                inner.style.lineHeight = '1.15';
+                while (el.firstChild) {
+                    inner.appendChild(el.firstChild);
+                }
+                el.appendChild(inner);
+            });
+        }
     });
+
+    // Normalize onto exact fixed-size canvas (1080x1080 or 1080x1350)
+    const finalCanvas = document.createElement('canvas');
+    finalCanvas.width = spec.width;
+    finalCanvas.height = spec.height;
+
+    const ctx = finalCanvas.getContext('2d');
+    if (forJpeg) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, spec.width, spec.height);
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(rawCanvas, 0, 0, spec.width, spec.height);
+
+    return finalCanvas;
 }
 
 async function downloadCard() {
     const meta = FORMAT_META[state.exportFormat] || FORMAT_META.png;
+    const spec = EXPORT_SPECS[state.ratio] || EXPORT_SPECS['1:1'];
     downloadBtn.disabled = true;
     downloadBtn.classList.add('opacity-70', 'cursor-wait');
     downloadBtnText.textContent = 'তৈরি হচ্ছে...';
@@ -1809,7 +1938,7 @@ async function downloadCard() {
         link.href = dataUrl;
         link.click();
 
-        showToast(`${meta.label} ফরম্যাটে কার্ড ডাউনলোড হয়েছে!`);
+        showToast(`${meta.label} (${spec.label}) ডাউনলোড হয়েছে!`);
     } catch (err) {
         console.error('Download Error:', err);
         showToast('ডাউনলোডে সমস্যা হয়েছে, লোকাল সার্ভারে চালিয়ে চেষ্টা করুন');
@@ -1862,13 +1991,13 @@ resetAllBtn.addEventListener('click', () => {
 
     headline.innerHTML = '';
     state.fontSize = 22;
-    state.lineHeight = 1.4;
+    state.lineHeight = 1.38;
     headline.style.fontSize = '22px';
-    headline.style.lineHeight = '1.4';
+    headline.style.lineHeight = '1.38';
     fontSizeSlider.value = 22;
-    lineHeightSlider.value = 1.4;
+    lineHeightSlider.value = 1.38;
     fontSizeVal.textContent = '22px';
-    lineHeightVal.textContent = '1.4';
+    lineHeightVal.textContent = '1.38';
 
     quoteAuthorName.textContent = 'বক্তার নাম লিখুন';
     quoteAuthorRole.textContent = 'পদবি বা পরিচয়';

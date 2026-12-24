@@ -68,13 +68,12 @@
     }
 
     /* ============================================================
-       BASE NEWS CARD STRUCTURE (100% html2canvas-safe)
+       LOCKED-ASPECT NEWS CARD STRUCTURE (Uniform Export Size)
        ============================================================ */
     #card {
       position: relative;
       width: 100%;
       max-width: 420px;
-      min-height: 360px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -85,19 +84,35 @@
       transition: background 0.2s ease, border-color 0.2s ease;
     }
 
+    #card #cardBody {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #card #imageFrame {
+      flex: 1 1 0%;
+      min-height: 120px;
+      width: 100%;
+    }
+
+    #card #textStack {
+      flex: 0 0 auto;
+    }
+
     #card .header-rule { display: none; }
     #card .quote-frame-border { display: none; }
     #card #footerAccentBar { display: none; }
 
-    /* Bengali vertical-centering fix for badges during html2canvas export */
+    /* Clean symmetric badges (Export offset handled via html2canvas onclone) */
     #card #newsCategoryBadge,
     #card #quoteCategoryBadge,
     #card #fullbleedCategoryBadge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      line-height: 1.15;
-      padding: 2px 10px 6px;
+      line-height: 1.2;
+      padding: 4px 10px;
     }
 
     /* ============================================================
@@ -110,16 +125,15 @@
     }
     #card[data-theme="classic"] #logoContainer {
       position: relative;
-      padding: 14px 18px 8px;
+      padding: 8px 16px 5px;
       background: transparent;
     }
     #card[data-theme="classic"] #cardBody {
-      padding: 4px 18px 18px;
-      justify-content: center;
-      gap: 14px;
+      padding: 2px 14px 10px;
+      gap: 9px;
     }
     #card[data-theme="classic"] #imageFrame {
-      border-radius: 10px;
+      border-radius: 9px;
     }
     #card[data-theme="classic"] #imageFrame.has-image {
       border: 1px solid rgba(62, 115, 0, 0.16);
@@ -134,7 +148,7 @@
     #card[data-theme="classic"] #cardFooter {
       background: #3E7300;
       color: #FFFFFF;
-      padding: 9px 16px 13px;
+      padding: 8px 15px 11px;
     }
     #card[data-theme="classic"] #footerBrand {
       font-weight: 700;
@@ -157,11 +171,11 @@
     }
     #card[data-theme="white"] #logoContainer {
       position: relative;
-      padding: 13px 20px 11px;
+      padding: 8px 16px 7px;
       background: #FFFFFF;
       justify-content: space-between;
       border-bottom: 2px solid #111827;
-      box-shadow: inset 0 -4px 0 #FFFFFF, inset 0 -5px 0 #CBD5E1;
+      box-shadow: inset 0 -3px 0 #FFFFFF, inset 0 -4px 0 #CBD5E1;
     }
     #card[data-theme="white"] #headerDateSlot {
       color: #475569;
@@ -171,14 +185,10 @@
     }
     #card[data-theme="white"] #cardBody {
       padding: 0;
-      justify-content: space-between;
+      justify-content: flex-start;
     }
     #card[data-theme="white"] #textStack {
-      padding: 18px 20px 16px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      padding: 10px 16px 9px;
     }
     #card[data-theme="white"] #headline {
       color: #0F172A;
@@ -198,7 +208,7 @@
     #card[data-theme="white"] #cardFooter {
       background: #FFFFFF;
       color: #334155;
-      padding: 10px 20px;
+      padding: 8px 16px;
       border-top: 1px solid #E2E8F0;
     }
     #card[data-theme="white"] #footerBrand {
@@ -222,17 +232,16 @@
     }
     #card[data-theme="breaking"] #logoContainer {
       position: relative;
-      padding: 0 14px 0 0;
+      padding: 0 12px 0 0;
       background: #360308;
       justify-content: space-between;
       border-bottom: 2px solid #FACC15;
     }
     #card[data-theme="breaking"] #logoPill {
       background: #FFFFFF;
-      padding: 9px 16px;
+      padding: 6px 12px;
       border-right: 4px solid #E52E2E;
     }
-    /* Fixed vertical centering for TV Breaking date pill */
     #card[data-theme="breaking"] #headerDateSlot {
       display: inline-flex;
       align-items: center;
@@ -240,22 +249,21 @@
       color: #FEF08A;
       font-size: 11px;
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.2;
       background: rgba(255, 255, 255, 0.12);
-      padding: 3px 10px 7px;
+      padding: 4px 10px;
       border-radius: 4px;
     }
     #card[data-theme="breaking"] #cardBody {
-      padding: 16px 18px 18px;
-      justify-content: center;
-      gap: 15px;
+      padding: 10px 14px 10px;
+      gap: 10px;
     }
     #card[data-theme="breaking"] #imageFrame {
       border-radius: 3px;
     }
     #card[data-theme="breaking"] #imageFrame.has-image {
-      border: 3px solid #FFFFFF;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
     }
     #card[data-theme="breaking"] #headline {
       color: #FFFFFF;
@@ -277,17 +285,17 @@
       background: #FACC15;
       color: #111827;
       font-weight: 700;
-      line-height: 1.15;
-      padding: 7px 14px 10px;
+      line-height: 1.2;
+      padding: 8px 13px;
       display: flex;
       align-items: center;
       flex-shrink: 0;
     }
     #card[data-theme="breaking"] #footerCta {
-      padding: 7px 14px 10px;
+      padding: 8px 13px;
       color: #F8FAFC;
       font-weight: 600;
-      line-height: 1.15;
+      line-height: 1.2;
       display: flex;
       align-items: center;
       margin-left: auto;
@@ -302,15 +310,15 @@
     }
     #card[data-theme="midnight"] #logoContainer {
       position: relative;
-      padding: 0 18px 0 0;
+      padding: 0 14px 0 0;
       background: #161B22;
       justify-content: space-between;
       border-bottom: 1px solid #262E3A;
     }
     #card[data-theme="midnight"] #logoPill {
       background: #FFFFFF;
-      padding: 10px 18px;
-      border-bottom-right-radius: 10px;
+      padding: 6px 14px;
+      border-bottom-right-radius: 9px;
     }
     #card[data-theme="midnight"] #headerDateSlot {
       color: #94A3B8;
@@ -318,12 +326,11 @@
       font-weight: 600;
     }
     #card[data-theme="midnight"] #cardBody {
-      padding: 16px 18px 18px;
-      justify-content: center;
-      gap: 16px;
+      padding: 10px 14px 10px;
+      gap: 10px;
     }
     #card[data-theme="midnight"] #imageFrame {
-      border-radius: 10px;
+      border-radius: 9px;
     }
     #card[data-theme="midnight"] #imageFrame.has-image {
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -333,11 +340,11 @@
     }
     #card[data-theme="midnight"] #headline.text-left {
       border-left: 4px solid #84CC16;
-      padding-left: 12px;
+      padding-left: 11px;
     }
     #card[data-theme="midnight"] #headline.text-right {
       border-right: 4px solid #84CC16;
-      padding-right: 12px;
+      padding-right: 11px;
     }
     #card[data-theme="midnight"] #newsCategoryBadge {
       background: #E52E2E;
@@ -346,14 +353,13 @@
     #card[data-theme="midnight"] #cardFooter {
       background: #0D1117;
       color: #94A3B8;
-      padding: 10px 18px;
+      padding: 8px 15px;
       border-top: 1px solid #1E293B;
     }
     #card[data-theme="midnight"] #footerBrand {
       color: #E2E8F0;
       font-weight: 600;
     }
-    /* Fixed vertical centering for Dark Magazine CTA pill */
     #card[data-theme="midnight"] #footerCta {
       display: inline-flex;
       align-items: center;
@@ -361,11 +367,11 @@
       color: #A3E635;
       border: 1px solid rgba(163, 230, 53, 0.42);
       background: rgba(62, 115, 0, 0.22);
-      padding: 2px 12px 7px;
+      padding: 4px 12px;
       border-radius: 9999px;
       font-size: 10.5px;
       font-weight: 600;
-      line-height: 1.15;
+      line-height: 1.2;
     }
 
     /* ============================================================
@@ -379,14 +385,14 @@
       display: block;
       position: absolute;
       inset: 10px;
-      bottom: 48px;
+      bottom: 44px;
       border: 1px solid #DFD8C6;
       pointer-events: none;
       z-index: 5;
     }
     #card[data-theme="quote"] #logoContainer {
       position: relative;
-      padding: 18px 26px 6px;
+      padding: 13px 24px 4px;
       background: transparent;
       gap: 12px;
     }
@@ -397,14 +403,15 @@
       background: #D5CEBC;
     }
     #card[data-theme="quote"] #cardBody {
-      padding: 6px 28px 20px;
+      padding: 4px 26px 14px;
       justify-content: center;
     }
-    /* Crisp html2canvas-safe double ring around circular portrait */
     #card[data-theme="quote"] #imageFrame,
     #card[data-theme="quote"] #imageFrame.has-image {
+      flex: 0 0 auto;
+      min-height: 0;
       border-radius: 9999px;
-      margin: 2px auto 0;
+      margin: 0 auto;
       padding: 3px;
       background: #FAF8F2 !important;
       border: 2.5px solid #3E7300 !important;
@@ -413,25 +420,27 @@
     }
     #card[data-theme="quote"] #imageCanvas {
       border-radius: 9999px;
+      inset: 3px;
+      width: calc(100% - 6px);
+      height: calc(100% - 6px);
     }
     #card[data-theme="quote"] #quoteCategoryBadge {
       background: #162A1B;
       color: #FAF8F2;
     }
-    /* Tighter, balanced vertical spacing between portrait & quote mark */
     #card[data-theme="quote"] #quoteDecor {
       color: #DC2626;
-      font-size: 46px;
+      font-size: 42px;
       line-height: 1;
-      margin-top: 10px;
+      margin-top: 8px;
       margin-bottom: -10px;
     }
     #card[data-theme="quote"] #headline {
       color: #1A241C;
     }
     #card[data-theme="quote"] #quoteAuthorWrap {
-      margin-top: 14px;
-      padding-top: 10px;
+      margin-top: 12px;
+      padding-top: 8px;
       border-top: 1px solid #DDD6C5;
     }
     #card[data-theme="quote"] #quoteAuthorName {
@@ -443,7 +452,7 @@
     #card[data-theme="quote"] #cardFooter {
       background: #162A1B;
       color: #E8E5DC;
-      padding: 10px 20px;
+      padding: 9px 18px;
     }
     #card[data-theme="quote"] #footerBrand {
       color: #FFFFFF;
@@ -465,22 +474,24 @@
       top: 0;
       left: 0;
       right: 0;
-      padding: 14px 16px 0;
+      padding: 10px 12px 0;
       pointer-events: none;
     }
     #card[data-theme="fullbleed"] #logoPill {
       background: rgba(255, 255, 255, 0.96);
-      padding: 6px 14px;
-      border-radius: 6px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      padding: 4px 10px;
+      border-radius: 5px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
     }
     #card[data-theme="fullbleed"] #cardBody {
-      padding: 88px 20px 18px;
+      padding: 64px 18px 16px;
       justify-content: flex-end;
     }
     #card[data-theme="fullbleed"] #imageFrame {
       position: absolute;
       inset: 0;
+      flex: none;
+      min-height: 0;
       width: 100%;
       height: 100%;
       margin: 0;
@@ -502,14 +513,13 @@
     #card[data-theme="fullbleed"] #cardFooter {
       background: #080C07;
       color: #E2E8F0;
-      padding: 9px 20px;
+      padding: 8px 16px;
       border-top: 1px solid rgba(255, 255, 255, 0.18);
     }
     #card[data-theme="fullbleed"] #footerBrand {
       color: #FFFFFF;
       font-weight: 700;
     }
-    /* Fixed vertical centering for Full-Bleed green CTA badge */
     #card[data-theme="fullbleed"] #footerCta {
       display: inline-flex;
       align-items: center;
@@ -518,8 +528,8 @@
       color: #FFFFFF;
       font-size: 10.5px;
       font-weight: 700;
-      line-height: 1.15;
-      padding: 2px 11px 7px;
+      line-height: 1.2;
+      padding: 4px 11px;
       border-radius: 4px;
     }
   </style>
@@ -572,13 +582,13 @@
 
         <!-- Stage Top Info Strip -->
         <div class="w-full max-w-[420px] flex items-center justify-between gap-2 mb-2.5 text-[11px] text-slate-500">
-          <span class="font-semibold text-slate-600">লাইভ প্রিভিউ</span>
-          <span id="stageMetaBadge" class="px-2 py-0.5 rounded bg-white border border-slate-200 font-medium text-slate-600">
-            ব্র্যান্ড ক্লাসিক • অটো
+          <span class="font-semibold text-slate-600">লাইভ প্রিভিউ (ফিক্সড সাইজ)</span>
+          <span id="stageMetaBadge" class="px-2 py-0.5 rounded bg-white border border-slate-200 font-semibold text-[#2A4D00]">
+            ব্র্যান্ড ক্লাসিক • 1080×1080
           </span>
         </div>
 
-        <!-- Multi-Architecture News Card Canvas -->
+        <!-- Locked-Size Multi-Architecture News Card Canvas -->
         <div id="card" data-theme="classic" class="font-solaiman">
 
           <!-- Quote Card Subtle Editorial Paper Inset Border -->
@@ -588,25 +598,25 @@
           <div id="logoContainer" class="w-full flex items-center justify-center shrink-0 z-30">
             <span class="header-rule"></span>
             <div id="logoPill" class="inline-flex items-center justify-center shrink-0">
-              <img src="assets/logo.png" id="watermark" alt="প্রতিবেদন চিত্র লোগো" onerror="this.classList.add('hidden')" class="w-[145px] h-auto object-contain pointer-events-none select-none">
+              <img src="assets/logo.png" id="watermark" alt="প্রতিবেদন চিত্র লোগো" onerror="this.classList.add('hidden')" class="w-[112px] h-auto object-contain pointer-events-none select-none">
             </div>
             <span class="header-rule"></span>
             <div id="headerDateSlot" class="hidden shrink-0"></div>
           </div>
 
           <!-- Card Center Content -->
-          <div id="cardBody" class="relative flex-1 flex flex-col z-20">
+          <div id="cardBody" class="relative flex flex-col z-20">
 
             <!-- Quote Mode Category Badge -->
-            <div id="quoteBadgeWrap" class="hidden justify-center mb-2 relative z-20">
+            <div id="quoteBadgeWrap" class="hidden justify-center mb-1.5 relative z-20">
               <span id="quoteCategoryBadge" contenteditable="true" class="inline-block rounded text-[11px] font-bold tracking-wide outline-none">মতামত</span>
             </div>
 
             <!-- Image Frame -->
-            <div id="imageFrame" class="relative w-full h-[240px] overflow-hidden bg-[#f0f0f0] border border-dashed border-[#bbb] cursor-pointer select-none">
+            <div id="imageFrame" class="relative overflow-hidden bg-[#f0f0f0] border border-dashed border-[#bbb] cursor-pointer select-none">
 
               <!-- Crisp Canvas for Single or Dual Photos -->
-              <canvas id="imageCanvas" class="w-full h-full block hidden"></canvas>
+              <canvas id="imageCanvas" class="absolute inset-0 w-full h-full block hidden"></canvas>
 
               <!-- News Mode Category Badge -->
               <div id="newsBadgeWrap" class="hidden absolute top-2.5 left-2.5 z-20">
@@ -679,7 +689,7 @@
               <div id="quoteDecor" class="hidden text-center font-serif select-none">“</div>
 
               <!-- Headline / Quote Text -->
-              <div id="headline" class="headline pointer-events-auto w-full text-[22px] font-bold text-center min-h-[48px] leading-[1.4] whitespace-pre-wrap break-words border-0 outline-none bg-transparent h-auto empty:before:content-[attr(data-placeholder)] empty:before:text-[#9ca3af]" contenteditable="true" data-placeholder="এখানে শিরোনাম লিখুন"></div>
+              <div id="headline" class="headline pointer-events-auto w-full text-[22px] font-bold text-center min-h-[34px] leading-[1.38] whitespace-pre-wrap break-words border-0 outline-none bg-transparent h-auto empty:before:content-[attr(data-placeholder)] empty:before:text-[#9ca3af]" contenteditable="true" data-placeholder="এখানে শিরোনাম লিখুন"></div>
 
               <!-- Speaker Attribution (Quote Theme Only) -->
               <div id="quoteAuthorWrap" class="hidden pointer-events-auto text-center">
@@ -704,7 +714,7 @@
         </div>
 
         <p class="text-[11px] text-slate-500 mt-3 text-center max-w-[420px]">
-          কার্ডের শিরোনাম, ব্যাজ, তারিখ ও ফুটারে সরাসরি ক্লিক করে এডিট এবং ছবি ড্র্যাগ করে পজিশন ঠিক করা যাবে।
+          নোটিশ বা লম্বা পোস্টারের পুরো লেখা দেখাতে “ছবি ও কালার” ট্যাব থেকে <strong>ফিট (পুরো ছবি)</strong> বেছে নিন।
         </p>
       </div>
     </section>
@@ -809,26 +819,25 @@
               </div>
             </div>
 
-            <!-- Aspect Ratio & Font -->
+            <!-- Locked Standard Card Sizes & Font -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
               <div>
-                <label class="block text-xs font-bold text-slate-800 mb-2">কার্ডের সাইজ (Ratio)</label>
-                <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl" id="ratioButtons">
-                  <button type="button" data-ratio="auto" class="ratio-btn py-2 px-2 text-xs font-bold rounded-lg bg-[#3E7300] text-white shadow-xs cursor-pointer transition-all">
-                    অটো
-                  </button>
-                  <button type="button" data-ratio="1:1" class="ratio-btn py-2 px-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer transition-all">
+                <label class="block text-xs font-bold text-slate-800 mb-2">কার্ডের ফিক্সড সাইজ</label>
+                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl" id="ratioButtons">
+                  <button type="button" data-ratio="1:1" class="ratio-btn py-2 px-2 text-xs font-bold rounded-lg bg-[#3E7300] text-white shadow-xs cursor-pointer transition-all">
                     1:1 স্কয়ার
+                    <span class="block text-[10px] font-normal opacity-85">1080×1080</span>
                   </button>
                   <button type="button" data-ratio="4:5" class="ratio-btn py-2 px-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer transition-all">
                     4:5 পোর্ট্রেট
+                    <span class="block text-[10px] font-normal opacity-75">1080×1350</span>
                   </button>
                 </div>
               </div>
 
               <div>
                 <label for="fontSelect" class="block text-xs font-bold text-slate-800 mb-2">বাংলা ফন্ট</label>
-                <select id="fontSelect" class="w-full py-2.5 px-3 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#3E7300] cursor-pointer transition-colors">
+                <select id="fontSelect" class="w-full py-3 px-3 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#3E7300] cursor-pointer transition-colors">
                   <option value="font-solaiman">SolaimanLipi (ক্লাসিক সংবাদ)</option>
                   <option value="font-hind">Hind Siliguri (মডার্ন ডিজিটাল)</option>
                   <option value="font-notoserif">Noto Serif Bengali (এডিটোরিয়াল)</option>
@@ -840,8 +849,8 @@
             <!-- Quick jump to Photo tab -->
             <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
               <div>
-                <p class="text-xs font-bold text-slate-800">ছবি আপলোড বা এডিট করতে চান?</p>
-                <p class="text-[11px] text-slate-500">একক ছবি, পাশাপাশি ২ ছবি ও কালার অ্যাডজাস্টমেন্ট।</p>
+                <p class="text-xs font-bold text-slate-800">ছবি আপলোড, ফিট বা ক্রপ করতে চান?</p>
+                <p class="text-[11px] text-slate-500">একক ছবি, পাশাপাশি ২ ছবি, ফিট/ফিল ও কালার অ্যাডজাস্টমেন্ট।</p>
               </div>
               <button type="button" onclick="switchStudioTab('photo')" class="shrink-0 px-3 py-1.5 rounded-lg bg-[#3E7300] hover:bg-[#315A00] text-white text-xs font-bold cursor-pointer transition-colors">
                 ছবি ট্যাব →
@@ -925,9 +934,26 @@
               <p id="dropZoneHint" class="text-[11px] text-slate-500 mt-2">ড্র্যাগ করে ছাড়ুন অথবা <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-sans">Ctrl+V</kbd> দিয়ে পেস্ট করুন</p>
             </div>
 
-            <!-- Framing & Color Sliders -->
+            <!-- Framing, Fit/Fill & Color Sliders -->
             <div id="imageControls" class="space-y-4 opacity-50 pointer-events-none transition-opacity">
               <div class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+
+                <!-- Fill (Crop) vs Fit (Full Image with Soft Blur Backdrop) -->
+                <div>
+                  <div class="flex justify-between items-center text-xs font-semibold text-slate-700 mb-1.5">
+                    <span>ছবি বসানোর ধরন <span id="activeSlotTagFit" class="hidden text-[#3E7300]">• বাম ছবি</span></span>
+                    <span class="text-[10px] text-slate-400">নোটিশ বা পোস্টারে ‘ফিট’ দিন</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5 p-1 bg-white border border-slate-200 rounded-xl" id="fitModeButtons">
+                    <button type="button" data-fit="cover" class="fit-mode-btn py-1.5 px-2.5 rounded-lg text-xs font-bold bg-[#3E7300] text-white shadow-xs cursor-pointer transition-all">
+                      ফিল (ক্রপ)
+                    </button>
+                    <button type="button" data-fit="contain" class="fit-mode-btn py-1.5 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-all">
+                      ফিট (পুরো ছবি)
+                    </button>
+                  </div>
+                </div>
+
                 <div>
                   <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
                     <span>জুম (Zoom) <span id="activeSlotTag" class="hidden text-[#3E7300]">• বাম ছবি</span></span>
@@ -954,12 +980,13 @@
                   </div>
                 </div>
 
-                <div>
+                <!-- Shown only in Quote mode -->
+                <div id="frameHeightWrap" class="hidden">
                   <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
-                    <span id="frameHeightLabel">ফ্রেমের উচ্চতা</span>
-                    <span id="frameHeightVal" class="text-slate-500">240px</span>
+                    <span id="frameHeightLabel">বক্তার ছবির সাইজ</span>
+                    <span id="frameHeightVal" class="text-slate-500">114px</span>
                   </div>
-                  <input id="frameHeightSlider" type="range" min="160" max="350" value="240" class="studio-slider w-full">
+                  <input id="frameHeightSlider" type="range" min="90" max="155" value="114" class="studio-slider w-full">
                 </div>
               </div>
 
@@ -1034,9 +1061,9 @@
                 <div>
                   <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
                     <span>লাইন স্পেসিং</span>
-                    <span id="lineHeightVal" class="font-bold text-[#3E7300]">1.4</span>
+                    <span id="lineHeightVal" class="font-bold text-[#3E7300]">1.38</span>
                   </div>
-                  <input id="lineHeightSlider" type="range" min="1.1" max="1.8" step="0.05" value="1.4" class="studio-slider w-full">
+                  <input id="lineHeightSlider" type="range" min="1.1" max="1.8" step="0.02" value="1.38" class="studio-slider w-full">
                 </div>
               </div>
             </div>
@@ -1143,9 +1170,9 @@
             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100">
               <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
                 <span>লোগোর সাইজ</span>
-                <span id="logoSizeVal" class="font-bold text-[#3E7300]">145px</span>
+                <span id="logoSizeVal" class="font-bold text-[#3E7300]">112px</span>
               </div>
-              <input id="logoSizeSlider" type="range" min="80" max="220" value="145" class="studio-slider w-full">
+              <input id="logoSizeSlider" type="range" min="65" max="180" value="112" class="studio-slider w-full">
             </div>
 
             <div class="p-3.5 rounded-xl bg-[#F4F9EC] border border-[#CBE2AE] flex flex-wrap items-center justify-between gap-2.5">
